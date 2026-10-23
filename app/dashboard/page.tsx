@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { jobsApi, proposalsApi } from "@/lib/api";
 import type { Job, Proposal } from "@/lib/types";
+import { Count, EmptyPlate, LedgerSkeleton, Ticket } from "@/components/ledger";
 
 type SetupItem = {
   label: string;
@@ -26,6 +27,7 @@ export default function DashboardPage() {
   const [assigned, setAssigned] = useState<Job[]>([]);
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [ready, setReady] = useState(false);
+  const [boardReady, setBoardReady] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login?next=/dashboard");
@@ -43,6 +45,7 @@ export default function DashboardPage() {
       setPosted(myPosted);
       setAssigned(myAssigned);
       setProposals(mine);
+      setBoardReady(true);
     });
     const t = window.setTimeout(() => setReady(true), 40);
     return () => window.clearTimeout(t);
@@ -77,73 +80,75 @@ export default function DashboardPage() {
   const hour = new Date().getHours();
   const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const pendingProposals = proposals.filter((p) => p.status === "pending").length;
-  const kpis = [
-    { label: "Open jobs", value: openJobs.length },
-    { label: "My posts", value: posted.length },
-    { label: "Assigned to me", value: assigned.length },
-    { label: "My proposals", value: pendingProposals },
-  ];
+  const isBusiness = user.role === "business";
+  const figures = isBusiness
+    ? [
+        { label: "Jobs posted", value: posted.length, lead: true },
+        { label: "Open on the board", value: openJobs.length },
+        { label: "Assigned", value: assigned.length },
+        { label: "Proposals out", value: pendingProposals },
+      ]
+    : [
+        { label: "Open jobs", value: openJobs.length, lead: true },
+        { label: "My posts", value: posted.length },
+        { label: "Assigned", value: assigned.length },
+        { label: "Proposals out", value: pendingProposals },
+      ];
 
   return (
     <div className={`app-page dash${ready ? " dash-ready" : ""}`}>
       <div className="dash-head dash-reveal" style={{ ["--d" as string]: "0ms" }}>
         <div>
-          <div className="micro">{user.role === "business" ? "Business" : "Talent"} / Overview</div>
-          <h1 className="dash-title">Overview</h1>
+          <div className="micro">{isBusiness ? "Business" : user.role === "admin" ? "Admin" : "Talent"}</div>
+          <h1 className="dash-title">{user.first_name || "Your desk"}</h1>
           <p className="dash-greet">
-            {greet}, <em>{user.first_name || "friend"}</em>.
+            {greet}. {isBusiness ? "Your briefs sit with the open board." : "Open work, and the proposals you have sent."}
           </p>
         </div>
         <div className="dash-head-actions">
-          <Link href="/work" className="dash-chip">
-            Work board
-          </Link>
+          {user.role === "admin" ? (
+            <Link href="/admin" className="dash-chip">
+              Admin
+            </Link>
+          ) : null}
           <Link href="/work/new" className="btn-join">
             Post work
           </Link>
         </div>
       </div>
 
-      <div className="dash-board dash-reveal" style={{ ["--d" as string]: "70ms" }}>
-        <div className="dash-kpis">
-          {kpis.map((kpi, idx) => (
-            <div key={kpi.label} className="dash-kpi" style={{ ["--d" as string]: `${90 + idx * 45}ms` }}>
-              <div className="micro">{kpi.label}</div>
-              <div className="dash-kpi-row">
-                <strong>{kpi.value}</strong>
-              </div>
-            </div>
-          ))}
-        </div>
+      <div className="figure-row dash-reveal" style={{ ["--d" as string]: "70ms" }}>
+        {figures.map((figure) => (
+          <div key={figure.label} className={`figure${figure.lead ? " figure-lead" : ""}`}>
+            <strong>
+              <Count value={figure.value} />
+            </strong>
+            <span>{figure.label}</span>
+          </div>
+        ))}
+      </div>
 
-        <div className="dash-mid">
-          <section className="dash-list" style={{ gridColumn: "1 / -1" }}>
+      <div className="dash-mid dash-reveal" style={{ ["--d" as string]: "120ms" }}>
+          <section className="dash-list">
             <div className="dash-panel-head">
               <span className="micro">Open work</span>
               <Link href="/work" className="micro">
                 View all
               </Link>
             </div>
-            {openJobs.length === 0 ? (
-              <p className="meta" style={{ padding: "20px 0" }}>
-                {posted.length || assigned.length || proposals.length ? (
-                  <>
-                    No open jobs right now.{" "}
-                    <Link href="/work" style={{ borderBottom: "1px solid currentColor" }}>
-                      See your work
-                    </Link>
-                    .
-                  </>
-                ) : (
-                  <>
-                    No open jobs yet.{" "}
-                    <Link href="/work/new" style={{ borderBottom: "1px solid currentColor" }}>
-                      Post the first one
-                    </Link>
-                    .
-                  </>
-                )}
-              </p>
+            {!boardReady ? (
+              <LedgerSkeleton rows={3} framed={false} />
+            ) : openJobs.length === 0 ? (
+              <EmptyPlate
+                title={posted.length || assigned.length || proposals.length ? "No open jobs right now." : "The board is empty."}
+                detail={
+                  posted.length || assigned.length || proposals.length
+                    ? "Open work will show here when a brief is live."
+                    : "Post a city, a date, and a budget. A photographer sends a price."
+                }
+                href={posted.length || assigned.length || proposals.length ? "/work" : "/work/new"}
+                action={posted.length || assigned.length || proposals.length ? "See your work" : "Post the first job"}
+              />
             ) : (
               openJobs.slice(0, 5).map((job) => (
                 <Link key={job._id} href={`/work/${job._id}`} className="dash-list-row">
@@ -155,7 +160,7 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <div className="amt">{money(job.budget)}</div>
-                  <div className="pct">{job.status}</div>
+                  <Ticket status={job.status} />
                 </Link>
               ))
             )}
@@ -163,10 +168,10 @@ export default function DashboardPage() {
 
           <aside className="dash-setup">
             <div className="dash-setup-hero">
-              <div className="micro">Next step</div>
-              <p>Keep jobs moving — post, apply, assign.</p>
-              <Link href="/work/new" className="btn-join">
-                Post a job
+              <div className="micro">Next</div>
+              <p>{isBusiness ? "Review what you posted." : "Find a brief and send a price."}</p>
+              <Link href={isBusiness ? "/work?tab=posted" : "/work"} className="dash-chip">
+                {isBusiness ? "Your posts" : "Open work"}
               </Link>
             </div>
             <div className="dash-setup-list">
@@ -179,13 +184,7 @@ export default function DashboardPage() {
                 </div>
               ))}
             </div>
-            {user.role === "admin" ? (
-              <Link href="/admin" className="dash-admin">
-                Admin console →
-              </Link>
-            ) : null}
           </aside>
-        </div>
       </div>
     </div>
   );

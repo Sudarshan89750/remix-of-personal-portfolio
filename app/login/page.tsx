@@ -53,9 +53,6 @@ function LoginForm() {
       }}
     >
       <div style={{ maxWidth: 480, alignSelf: "center" }}>
-        <div className="micro" style={{ marginBottom: 18 }}>
-          Sign in / PhotoGigs
-        </div>
         <h1
           style={{
             fontFamily: "var(--font-serif)",
@@ -65,7 +62,7 @@ function LoginForm() {
             letterSpacing: "-.06em",
           }}
         >
-          Welcome back.
+          Sign in.
         </h1>
 
         <p style={{ marginTop: 24, fontSize: 13, color: "var(--color-soft)" }}>
@@ -135,7 +132,7 @@ function LoginForm() {
             height: "100%",
             minHeight: 520,
             objectFit: "cover",
-            filter: "saturate(.72) contrast(.98)",
+            filter: "saturate(1.08)",
           }}
         />
       </div>

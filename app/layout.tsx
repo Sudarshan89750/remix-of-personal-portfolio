@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { Cursor } from "@/components/cursor";
+import { SheetTransition } from "@/components/sheet-transition";
 import { JoinModal } from "@/components/join-modal";
 import { Shell } from "@/components/shell";
 import { SITE, siteUrl } from "@/lib/seo";
@@ -66,16 +67,23 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang={SITE.language}>
       <head>
+        <link rel="preconnect" href="https://api.fontshare.com" />
+        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap"
+          href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=zodiak@400,500&display=swap"
+          rel="stylesheet"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen overflow-x-hidden bg-[var(--color-bg-dark)]">
+      <body className="min-h-screen overflow-x-hidden bg-[var(--color-paper)]">
         <AuthProvider>
           <Cursor />
+          <SheetTransition />
           <div className="page-container">
             <Shell>{children}</Shell>
           </div>

@@ -5,7 +5,7 @@ import { pageMetadata, webPageJsonLd } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "For business",
   description:
-    "Hire creative talent in India with PhotoGigs — post briefs, review proposals, and assign people for campaigns, events, hospitality, and retail.",
+    "Post a photography job on PhotoGigs. Review proposals and accept one. Search the directory after you sign in.",
   path: "/business",
   keywords: [
     "hire freelancers India",
@@ -27,14 +27,13 @@ export default function BusinessPage() {
       <JsonLd
         data={webPageJsonLd({
           name: "PhotoGigs for business",
-          description: "Hire creative talent in India — post work, review proposals, assign.",
+          description: "Post a photography job, review proposals, accept one.",
           path: "/business",
         })}
       />
-      <div style={{ padding: "80px 48px 120px" }}>
-        <div className="micro">For business</div>
-        <h1 style={{ fontSize: "clamp(2.5rem, 5vw, 4rem)", marginTop: "12px", maxWidth: "14ch" }}>
-          Hire outside the frame.
+      <div style={{ padding: "clamp(48px, 8vw, 80px) clamp(20px, 4vw, 48px) 96px" }}>
+        <h1 style={{ fontSize: "clamp(2.5rem, 5vw, 4rem)", maxWidth: "14ch" }}>
+          Post the job. Accept one photographer.
         </h1>
         <p style={{ marginTop: "24px", maxWidth: "44ch", color: "var(--color-soft)", fontSize: "16px", lineHeight: 1.7 }}>
           Brands, venues, and operators use PhotoGigs to staff experiences, content, and operations with people who already work
@@ -57,10 +56,10 @@ export default function BusinessPage() {
 
         <div style={{ marginTop: "48px", display: "flex", flexWrap: "wrap", gap: "16px" }}>
           <Link href="/signup?type=business&next=/work/new" className="btn-dark">
-            Create account <span>→</span>
+            Create account
           </Link>
           <Link href="/login?next=/work" className="meta" style={{ display: "inline-flex", alignItems: "center", padding: "16px 0" }}>
-            Sign in to the work board →
+            Sign in to the work board
           </Link>
         </div>
       </div>

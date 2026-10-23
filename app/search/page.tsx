@@ -8,6 +8,7 @@ import { fullName, type PublicProfile } from "@/lib/types";
 import type { Job } from "@/lib/types";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { Spinner } from "@/components/ui";
+import { EmptyPlate, LedgerSkeleton } from "@/components/ledger";
 
 function SearchInner() {
   const { user, loading: authLoading } = useRequireAuth();
@@ -60,10 +61,10 @@ function SearchInner() {
   }
 
   return (
-    <div style={{ minHeight: "100vh" }}>
-      <div style={{ padding: "56px 48px 120px" }}>
+    <div className="app-page">
+      <div>
         <div className="micro">Search</div>
-        <h1 style={{ fontSize: "clamp(2.2rem, 4vw, 3.5rem)", marginTop: "10px" }}>Find people & work</h1>
+        <h1 className="dash-title">Find people and work</h1>
 
         <form
           action="/search"
@@ -82,41 +83,39 @@ function SearchInner() {
           </button>
         </form>
 
-        {!q.trim() && <p style={{ marginTop: "32px", color: "var(--color-soft)" }}>Enter a query to search talent and jobs.</p>}
-        {error && <p style={{ marginTop: "20px", color: "var(--color-destructive)" }}>{error}</p>}
-        {loading && (
-          <div style={{ marginTop: "32px" }}>
-            <Spinner />
-          </div>
-        )}
+        {!q.trim() ? <EmptyPlate title="Search the board." detail="A name, a city, or a job title." /> : null}
+        {error ? <p style={{ marginTop: 20, color: "var(--color-destructive)" }}>{error}</p> : null}
+        {loading ? <LedgerSkeleton rows={3} /> : null}
 
         {!loading && q.trim() && (
           <>
             <section style={{ marginTop: "48px" }}>
               <h2 className="meta">Talent</h2>
-              <ul style={{ listStyle: "none", padding: 0, marginTop: "16px" }}>
-                {freelancers.map((p) => (
-                  <li key={p.id} style={{ borderTop: "1px solid var(--color-line)" }}>
-                    <Link href={`/talent/${p.id}`} className="work-item" style={{ display: "block", padding: "16px 0" }}>
-                      {fullName(p)}
+              {freelancers.length === 0 ? (
+                <EmptyPlate title="No talent matches." detail="Try a city or a first name." />
+              ) : (
+                <div className="dash-board">
+                  {freelancers.map((p) => (
+                    <Link key={p.id} href={`/talent/${p.id}`} className="dash-list-row">
+                      <div className="name">{fullName(p)}</div>
                     </Link>
-                  </li>
-                ))}
-                {freelancers.length === 0 && <p style={{ color: "var(--color-soft)", fontSize: "14px" }}>No talent matches.</p>}
-              </ul>
+                  ))}
+                </div>
+              )}
             </section>
             <section style={{ marginTop: "40px" }}>
               <h2 className="meta">Jobs</h2>
-              <ul style={{ listStyle: "none", padding: 0, marginTop: "16px" }}>
-                {jobs.map((j) => (
-                  <li key={j._id} style={{ borderTop: "1px solid var(--color-line)" }}>
-                    <Link href={`/work/${j._id}`} className="work-item" style={{ display: "block", padding: "16px 0" }}>
-                      {j.title}
+              {jobs.length === 0 ? (
+                <EmptyPlate title="No job matches." detail="Try a category or a city." />
+              ) : (
+                <div className="dash-board">
+                  {jobs.map((j) => (
+                    <Link key={j._id} href={`/work/${j._id}`} className="dash-list-row">
+                      <div className="name">{j.title}</div>
                     </Link>
-                  </li>
-                ))}
-                {jobs.length === 0 && <p style={{ color: "var(--color-soft)", fontSize: "14px" }}>No job matches.</p>}
-              </ul>
+                  ))}
+                </div>
+              )}
             </section>
           </>
         )}

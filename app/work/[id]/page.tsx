@@ -230,7 +230,7 @@ export default function WorkDetailPage() {
                   />
                 </label>
                 <button type="submit" className="btn-dark" disabled={submitting} style={{ alignSelf: "flex-start", opacity: submitting ? 0.7 : 1 }}>
-                  {submitting ? "Sending…" : "Send proposal"} <span>→</span>
+                  {submitting ? "Sending…" : "Send proposal"}
                 </button>
               </form>
             </section>
@@ -281,7 +281,7 @@ export default function WorkDetailPage() {
                     </div>
                     <p style={{ whiteSpace: "pre-wrap", fontSize: 15, lineHeight: 1.6 }}>{p.coverLetter}</p>
                     <Link href={`/talent/${p.freelancerId}`} className="meta">
-                      View talent →
+                      View talent
                     </Link>
                     {p.status === "pending" && job.status === "open" ? (
                       <div style={{ display: "flex", gap: 10 }}>

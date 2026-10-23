@@ -99,25 +99,23 @@ export function JoinModal() {
           ×
         </button>
 
-        <div className="modal-label">Join the network</div>
+        <div className="modal-label">Create an account</div>
 
         <h2 id={titleId} className="modal-title">
-          What brings you
+          Photographer
           <br />
-          <em>here?</em>
+          <em>or client?</em>
         </h2>
 
         <div className="role-grid">
           <button type="button" className="role" onClick={() => handleRoleSelect("talent")}>
-            <div className="role-small">For people</div>
-            <div className="role-name">I&apos;m talent</div>
-            <div className="role-arrow">↗</div>
+            <div className="role-small">Apply to jobs</div>
+            <div className="role-name">Photographer</div>
           </button>
 
           <button type="button" className="role" onClick={() => handleRoleSelect("business")}>
-            <div className="role-small">For businesses</div>
-            <div className="role-name">I&apos;m a business</div>
-            <div className="role-arrow">↗</div>
+            <div className="role-small">Post a job</div>
+            <div className="role-name">Client</div>
           </button>
         </div>
       </div>

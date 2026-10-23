@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <div style={{ padding: "80px 48px 120px", maxWidth: 720 }}>
+    <div style={{ padding: "clamp(48px, 8vw, 80px) clamp(20px, 4vw, 48px) 96px", maxWidth: 720 }}>
       <div className="micro">Legal / 01</div>
       <h1
         style={{
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
       >
         Privacy
       </h1>
-      <p style={{ marginTop: 32, fontSize: 13, lineHeight: 1.7, color: "var(--color-soft)" }}>
+      <p style={{ marginTop: 32, fontSize: 16, lineHeight: 1.6, color: "var(--color-soft)" }}>
         PhotoGigs collects the account and profile details you provide (name, email, city, bio, skills, and rate)
         to run accounts, job posts, proposals, and notifications. Payments and chat are not live. Public marketing
         pages are what crawlers may read. We do not sell your personal data. You can update your profile while
@@ -32,7 +32,7 @@ export default function PrivacyPage() {
       </p>
       <p style={{ marginTop: 20 }}>
         <Link href="/" className="btn-dark">
-          Back home <span>↗</span>
+          Back home
         </Link>
       </p>
     </div>

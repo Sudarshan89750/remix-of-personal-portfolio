@@ -162,7 +162,7 @@ export default async function TalentProfilePage({
             {signedIn ? "Post a job" : "Join to hire"}
           </Link>
           <Link href={signedIn ? "/work" : "/login"} className="meta" style={{ display: "block", marginTop: 16, textAlign: "center" }}>
-            {signedIn ? "Browse open work →" : "Sign in →"}
+            {signedIn ? "Browse open work" : "Sign in"}
           </Link>
         </aside>
       </div>

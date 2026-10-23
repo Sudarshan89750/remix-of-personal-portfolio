@@ -6,6 +6,7 @@ import { notificationsApi, ApiError } from "@/lib/api";
 import type { Notification } from "@/lib/types";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { Spinner } from "@/components/ui";
+import { EmptyPlate, LedgerSkeleton, Ticket } from "@/components/ledger";
 
 function hrefFor(n: Notification): string | null {
   if (!n.referenceId) return null;
@@ -99,13 +100,12 @@ export default function NotificationsPage() {
       {error ? <p style={{ marginBottom: 16, color: "var(--color-destructive)" }}>{error}</p> : null}
 
       {loading ? (
-        <div style={{ padding: 48, display: "flex", justifyContent: "center" }}>
-          <Spinner />
-        </div>
+        <LedgerSkeleton rows={3} />
       ) : items.length === 0 ? (
-        <p style={{ color: "var(--color-soft)" }}>
-          No notifications yet. You&apos;ll see updates when someone applies, you get hired, or a job closes.
-        </p>
+        <EmptyPlate
+          title="Inbox clear."
+          detail="You'll see a line when someone applies, you are hired, or a job closes."
+        />
       ) : (
         <div className="dash-board">
           {items.map((n) => {
@@ -121,7 +121,7 @@ export default function NotificationsPage() {
                     {new Date(n.createdAt).toLocaleString()}
                   </div>
                 </div>
-                <div className="pct">{n.isRead ? "Read" : "New"}</div>
+                <Ticket status={n.isRead ? "Read" : "New"} />
               </div>
             );
             if (!href) {

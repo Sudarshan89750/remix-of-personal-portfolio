@@ -7,10 +7,10 @@ import {
   Briefcase,
   UsersThree,
   Plus,
-  MagnifyingGlass,
   Bell,
   GearSix,
   SignOut,
+  ShieldCheck,
 } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
@@ -18,6 +18,7 @@ import { notificationsApi } from "@/lib/api";
 import { setMode, type HourMode } from "@/lib/mode";
 import { useHourMode } from "@/lib/use-hour-mode";
 import { initials } from "@/lib/types";
+import { GooeySearch } from "@/components/gooey-search";
 
 const RAIL = [
   { href: "/dashboard", label: "Overview", Icon: SquaresFour },
@@ -72,7 +73,10 @@ export function AppNav({ children }: { children: React.ReactNode }) {
         </Link>
 
         <nav className="app-rail-nav">
-          {RAIL.map(({ href, label, Icon }) => {
+          {(user?.role === "admin"
+            ? [...RAIL, { href: "/admin", label: "Admin", Icon: ShieldCheck }]
+            : [...RAIL]
+          ).map(({ href, label, Icon }) => {
             const active = isActive(pathname, href);
             return (
               <Link
@@ -84,6 +88,7 @@ export function AppNav({ children }: { children: React.ReactNode }) {
                 aria-current={active ? "page" : undefined}
               >
                 <Icon size={18} weight={active ? "fill" : "regular"} />
+                <span className="app-rail-label">{label}</span>
               </Link>
             );
           })}
@@ -121,11 +126,7 @@ export function AppNav({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="app-top-right">
-            <Link href="/search" className="app-search" aria-label="Search">
-              <MagnifyingGlass size={14} />
-              <span>Search jobs or talent…</span>
-              <kbd>⌘K</kbd>
-            </Link>
+            <GooeySearch />
 
             <div className="app-mode" role="group" aria-label="Mode">
               {(["talent", "business"] as HourMode[]).map((m) => (
@@ -160,7 +161,7 @@ export function AppNav({ children }: { children: React.ReactNode }) {
             <Link href="/profile" className="app-avatar" title="Profile">
               {user?.avatar_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={user.avatar_url} alt="" />
+                <img src={user.avatar_url} alt={`${user.first_name} profile photo`} />
               ) : (
                 <span>{avatar}</span>
               )}

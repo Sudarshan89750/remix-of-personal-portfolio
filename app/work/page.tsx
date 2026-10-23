@@ -7,6 +7,7 @@ import { jobsApi, proposalsApi } from "@/lib/api";
 import type { Job, Proposal } from "@/lib/types";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { Spinner } from "@/components/ui";
+import { EmptyPlate, LedgerSkeleton, Ticket } from "@/components/ledger";
 
 const CATEGORIES = ["All", "Creative", "Events", "Hospitality", "Retail", "Campaigns", "Operations"];
 
@@ -123,18 +124,19 @@ function WorkBoard() {
           <h1 className="dash-title">Work</h1>
         </div>
         <Link href="/work/new" className="btn-join">
-          Post work →
+          Post work
         </Link>
       </div>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 18 }}>
+      <div className="ledger-tabs" role="tablist" aria-label="Work">
         {TABS.map(({ id, label }) => (
           <button
             key={id}
             type="button"
-            className={`dash-chip${tab === id ? " on" : ""}`}
+            role="tab"
+            aria-selected={tab === id}
+            className={`ledger-tab${tab === id ? " on" : ""}`}
             onClick={() => selectTab(id)}
-            style={tab === id ? { borderColor: "var(--color-ink)", color: "var(--color-ink)" } : undefined}
           >
             {label}
           </button>
@@ -162,12 +164,15 @@ function WorkBoard() {
       {error ? <p style={{ marginBottom: 16, color: "var(--color-destructive)" }}>{error}</p> : null}
 
       {loading ? (
-        <div style={{ padding: 48, display: "flex", justifyContent: "center" }}>
-          <Spinner />
-        </div>
+        <LedgerSkeleton />
       ) : tab === "proposals" ? (
         proposals.length === 0 ? (
-          <p style={{ color: "var(--color-soft)" }}>You haven&apos;t sent any proposals yet. Browse open work to apply.</p>
+          <EmptyPlate
+            title="No proposals yet."
+            detail="Browse open work and send a price."
+            href="/work"
+            action="Browse open work"
+          />
         ) : (
           <div className="dash-board">
             {proposals.map((p) => (
@@ -179,19 +184,26 @@ function WorkBoard() {
                     {p.coverLetter.length > 80 ? "…" : ""}
                   </div>
                 </div>
-                <div className="pct">{p.status}</div>
+                <Ticket status={p.status} />
               </Link>
             ))}
           </div>
         )
       ) : jobs.length === 0 ? (
-        <p style={{ color: "var(--color-soft)" }}>
-          {tab === "posted"
-            ? "No jobs posted yet."
-            : tab === "assigned"
-              ? "No jobs assigned to you yet."
-              : "No jobs match these filters yet."}
-        </p>
+        <EmptyPlate
+          title={
+            tab === "posted" ? "No jobs posted yet." : tab === "assigned" ? "Nothing assigned yet." : "No jobs match."
+          }
+          detail={
+            tab === "posted"
+              ? "Write the city, the date, and the budget."
+              : tab === "assigned"
+                ? "Accepted work will land here."
+                : "Try another category, or post the brief yourself."
+          }
+          href={tab === "assigned" ? "/work" : "/work/new"}
+          action={tab === "assigned" ? "Browse open work" : "Post work"}
+        />
       ) : (
         <div className="dash-board">
           {jobs.map((job) => (
@@ -204,7 +216,7 @@ function WorkBoard() {
                 </div>
               </div>
               <div className="amt">{money(job.budget)}</div>
-              <div className="pct">{job.status}</div>
+              <Ticket status={job.status} />
             </Link>
           ))}
         </div>

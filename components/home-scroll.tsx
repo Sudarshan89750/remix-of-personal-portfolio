@@ -58,6 +58,25 @@ export function HomeScroll({ children }: HomeScrollProps) {
 
       const reduce = window.matchMedia(REDUCE_MQ).matches;
       const mobile = window.matchMedia(MOBILE_MQ).matches;
+      const plates = root.querySelectorAll<HTMLElement>(
+        ".hero-visual, .network-tile, .editorial-image"
+      );
+      let plateObserver: IntersectionObserver | null = null;
+      if (reduce) {
+        plates.forEach((plate) => plate.classList.add("is-registered"));
+      } else {
+        plateObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("is-registered");
+              plateObserver?.unobserve(entry.target);
+            });
+          },
+          { threshold: 0.25 }
+        );
+        plates.forEach((plate) => plateObserver?.observe(plate));
+      }
 
       if (reduce) {
         root
@@ -197,6 +216,7 @@ export function HomeScroll({ children }: HomeScrollProps) {
       requestAnimationFrame(refresh);
 
       return () => {
+        plateObserver?.disconnect();
         window.removeEventListener("load", refresh);
         ctx.revert();
       };

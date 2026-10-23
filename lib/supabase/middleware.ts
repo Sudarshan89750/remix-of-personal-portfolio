@@ -72,14 +72,15 @@ export async function updateSession(request: NextRequest) {
     }
 
     if (user && path.startsWith("/admin")) {
-      const { data: profile } = await supabase
+      const { data: profile, error: roleError } = await supabase
         .from("profiles")
         .select("role")
         .eq("id", user.sub)
         .maybeSingle();
-      if (profile?.role !== "admin") {
+      if (roleError || profile?.role !== "admin") {
         const dash = request.nextUrl.clone();
         dash.pathname = "/dashboard";
+        dash.search = "";
         return NextResponse.redirect(dash);
       }
     }

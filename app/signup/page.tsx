@@ -117,8 +117,8 @@ function SignupForm() {
             <p style={{ fontSize: 14, lineHeight: 1.6 }}>{notice}</p>
           ) : null}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-            <Input name="firstName" label="First name" required autoComplete="given-name" placeholder="Alex" />
-            <Input name="lastName" label="Last name" required autoComplete="family-name" placeholder="Rivera" />
+            <Input name="firstName" label="First name" required autoComplete="given-name" placeholder="Ananya" />
+            <Input name="lastName" label="Last name" required autoComplete="family-name" placeholder="Patel" />
           </div>
           <Input name="email" label="Email" type="email" required autoComplete="email" placeholder="you@example.com" />
           <Input
@@ -129,15 +129,15 @@ function SignupForm() {
             autoComplete="new-password"
             placeholder="8+ characters"
           />
-          <p style={{ fontSize: 10, color: "var(--color-soft)" }}>
+          <p style={{ fontSize: 16, lineHeight: 1.5, color: "var(--color-soft)" }}>
             {type === "business"
               ? "Confirm the email, then sign in and post a gig."
               : "Confirm the email, then sign in to browse open gigs and apply."}
           </p>
           <Button type="submit" variant="join" size="lg" fullWidth disabled={busy}>
-            {busy ? <Spinner /> : <>Create {typeLabel} account ↗</>}
+            {busy ? <Spinner /> : <>Create {typeLabel} account</>}
           </Button>
-          <p style={{ fontSize: 10, color: "var(--color-soft)" }}>
+          <p style={{ fontSize: 16, lineHeight: 1.5, color: "var(--color-soft)" }}>
             Joining as {typeLabel}.{" "}
             <Link
               href={`/signup?type=${type === "talent" ? "business" : "talent"}${params.get("next") ? `&next=${encodeURIComponent(next)}` : ""}`}
@@ -165,7 +165,7 @@ function SignupForm() {
             height: "100%",
             minHeight: 560,
             objectFit: "cover",
-            filter: "saturate(.7) contrast(.97)",
+            filter: "saturate(1.08)",
           }}
         />
       </div>

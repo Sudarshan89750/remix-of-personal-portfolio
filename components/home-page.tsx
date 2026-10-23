@@ -1,20 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { HomeScroll } from "@/components/home-scroll";
+import { FAQ } from "@/components/faq";
+import { ScrollLetters } from "@/components/scroll-letters";
+import { VelocityMarquee } from "@/components/velocity-marquee";
 import { openJoinModal } from "@/lib/join";
 import { setMode } from "@/lib/mode";
 
 const categories = [
-  "Creators",
-  "Models",
-  "Hosts",
+  "Weddings",
+  "Portraits",
+  "Editorial",
   "Events",
-  "Campaigns",
-  "Hospitality",
-  "Retail",
-  "Operations",
+  "Commercial",
+  "Product",
+  "Documentary",
+  "Food",
 ];
 
 const workTypes = [
@@ -41,7 +43,7 @@ const workTypes = [
   {
     number: "05",
     name: "Creative",
-    description: "Creators / Models / Production",
+    description: "Portraits / Editorial / Sets",
   },
 ];
 
@@ -49,7 +51,6 @@ const IMG = (id: string, w = 1800) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=92`;
 
 export function HomePage() {
-  const router = useRouter();
   return (
     <HomeScroll>
       {/* ─── HERO ─────────────────────────────────────────────────── */}
@@ -66,7 +67,7 @@ export function HomePage() {
         <div
           className="hero-copy"
           style={{
-            minHeight: "760px",
+            minHeight: 0,
             padding: "76px 48px 42px",
             display: "flex",
             flexDirection: "column",
@@ -74,7 +75,6 @@ export function HomePage() {
           }}
         >
           <div className="hero-top" style={{ display: "flex", justifyContent: "space-between" }}>
-            <div className="micro hero-micro">A new way to work</div>
             <div className="micro hero-micro">001 / 2026</div>
           </div>
 
@@ -85,21 +85,20 @@ export function HomePage() {
               marginTop: "auto",
               marginBottom: "52px",
               fontFamily: "var(--font-serif)",
-              fontSize: "clamp(76px, 8.2vw, 145px)",
+              fontSize: "clamp(64px, 7.6vw, 124px)",
               fontWeight: 400,
               lineHeight: ".79",
               letterSpacing: "-.078em",
-              overflow: "hidden",
             }}
           >
             <span className="hero-title-line">
-              <span className="hero-title-inner">Work.</span>
+              <span className="hero-title-inner">Post the brief.</span>
             </span>
             <span className="hero-title-line">
-              <span className="hero-title-inner">When</span>
+              <span className="hero-title-inner">Hire one</span>
             </span>
             <span className="hero-title-line">
-              <span className="hero-title-inner"><em>you</em> want.</span>
+              <span className="hero-title-inner">photographer.</span>
             </span>
           </h1>
 
@@ -116,14 +115,14 @@ export function HomePage() {
             <p
               className="hero-description"
               style={{
-                maxWidth: "285px",
-                fontSize: "12px",
-                lineHeight: "1.65",
+                maxWidth: "36ch",
+                fontSize: "16px",
+                lineHeight: "1.6",
                 color: "var(--color-soft)",
               }}
             >
-              A talent network for people and businesses that don&apos;t fit
-              inside the usual nine-to-five.
+              A job board for photo work in India. Post the city, the date,
+              and the budget. A photographer sends a price. You accept one.
             </p>
 
             <div
@@ -132,7 +131,6 @@ export function HomePage() {
             >
               <button type="button" id="heroJoin" className="dark-button btn-dark" onClick={openJoinModal}>
                 Join PhotoGigs
-                <span>↗</span>
               </button>
             </div>
           </div>
@@ -141,20 +139,20 @@ export function HomePage() {
         <div
           className="hero-visual hero-visual-overlay"
           style={{
-            minHeight: "760px",
-            overflow: "hidden",
+            minHeight: 0,
+            overflow: "visible",
             position: "relative",
-            background: "#bcb5aa",
+            background: "var(--color-paper2)",
           }}
         >
           {/* Static photo — CSS entrance/breath only; no GSAP/WebGL interaction */}
           <img
             className="hero-image"
             src={IMG("photo-1529139574466-a303027c1d8b", 1800)}
-            alt="Editorial fashion talent"
+            alt="Fashion photograph, black clothing, studio light"
           />
-          <div className="hero-index">Mumbai / India</div>
-          <div className="hero-caption">Talent / Creator / Campaign</div>
+          <div className="hero-index">Mumbai</div>
+          <div className="hero-caption">Print 001</div>
         </div>
 
         {/* Glass network message */}
@@ -175,30 +173,33 @@ export function HomePage() {
                 display: "flex",
                 alignItems: "center",
                 gap: "6px",
-                fontSize: "8px",
+                fontFamily: "var(--font-mono)",
+                fontSize: "11px",
                 textTransform: "uppercase",
-                letterSpacing: ".13em",
+                letterSpacing: ".14em",
               }}
             >
               <span
                 className="status-dot"
                 style={{
-                  width: "5px",
-                  height: "5px",
+                  width: "6px",
+                  height: "6px",
                   borderRadius: "50%",
-                  background: "#31332c",
+                  background: "var(--color-brass)",
                 }}
               />
-              PHOTOGIGS NETWORK
+              Open jobs
             </div>
             <div
               className="network-count"
               style={{
-                fontSize: "8px",
-                color: "#817c73",
+                fontFamily: "var(--font-mono)",
+                fontSize: "11px",
+                letterSpacing: ".14em",
+                color: "var(--color-soft)",
               }}
             >
-              TALENT &middot; BUSINESS
+              INDIA
             </div>
           </div>
 
@@ -212,8 +213,8 @@ export function HomePage() {
               letterSpacing: "-.045em",
             }}
           >
-            Find your people.<br />
-            Find your <em>next thing.</em>
+            Post a job.<br />
+            Or apply to <em>one.</em>
           </div>
 
           <div
@@ -223,11 +224,14 @@ export function HomePage() {
               borderTop: "1px solid rgba(20,20,19,.14)",
               display: "flex",
               justifyContent: "space-between",
-              fontSize: "8px",
-              color: "#777269",
+              fontFamily: "var(--font-mono)",
+              fontSize: "11px",
+              letterSpacing: ".12em",
+              textTransform: "uppercase",
+              color: "var(--color-soft)",
             }}
           >
-            <span>Creators &middot; Models &middot; Hosts</span>
+            <span>Weddings, portraits, editorial</span>
             <span>01</span>
           </div>
         </div>
@@ -245,7 +249,7 @@ export function HomePage() {
         }}
         aria-labelledby="statement-title"
       >
-        <div className="micro hero-micro">The idea</div>
+        <div className="micro hero-micro">002</div>
 
         <div className="statement-main" style={{ maxWidth: "880px" }}>
           <h2
@@ -260,54 +264,29 @@ export function HomePage() {
               letterSpacing: "-.06em",
             }}
           >
-            Work isn&apos;t one thing<br />
-            anymore. <em>Neither<br />
-            should your options.</em>
+            A photographer.<br />
+            A brief.<br />
+            <em>One yes.</em>
           </h2>
 
           <p
             className="statement-copy"
             style={{
-              maxWidth: "510px",
+              maxWidth: "42ch",
               marginTop: "40px",
-              fontSize: "13px",
-              lineHeight: "1.7",
+              fontSize: "16px",
+              lineHeight: "1.6",
               color: "var(--color-soft)",
             }}
           >
-            PhotoGigs connects people looking for flexible work with businesses
-            looking for people &mdash; without forcing either side into an
-            old-fashioned model.
+            You write the job. Photographers apply with a price and a note.
+            You accept one proposal.
           </p>
         </div>
       </section>
 
-      {/* ─── MOVING TALENT CATEGORIES ─────────────────────────────── */}
-      <div
-        className="categories"
-        style={{
-          overflow: "hidden",
-          borderTop: "1px solid var(--color-line)",
-          borderBottom: "1px solid var(--color-line)",
-          padding: "27px 0",
-          whiteSpace: "nowrap",
-        }}
-        aria-hidden="true"
-      >
-        <div className="category-track">
-          {categories.map((cat, i) => (
-            <div key={`${cat}-${i}`} className="category">
-              {cat} <i />
-            </div>
-          ))}
-          {/* duplicate for seamless loop */}
-          {categories.map((cat, i) => (
-            <div key={`${cat}-dup-${i}`} className="category">
-              {cat} <i />
-            </div>
-          ))}
-        </div>
-      </div>
+      <VelocityMarquee items={categories} />
+      <ScrollLetters text="ONE YES" />
 
       {/* ─── PEOPLE FOR THE MOMENT (designer section) ─────────────── */}
       <section
@@ -330,7 +309,6 @@ export function HomePage() {
           }}
         >
           <div>
-            <div className="micro">The PhotoGigs network</div>
             <h2
               style={{
                 fontFamily: "var(--font-serif)",
@@ -341,22 +319,22 @@ export function HomePage() {
                 margin: "7px 0 0",
               }}
             >
-              People for
+              Photographers
               <br />
-              the moment.
+              on the list.
             </h2>
           </div>
           <p
             style={{
-              maxWidth: 290,
+              maxWidth: "36ch",
               margin: 0,
               color: "var(--color-soft)",
-              fontSize: 11,
+              fontSize: 16,
               lineHeight: 1.6,
             }}
           >
-            A talent directory and a job board. Both open after you sign in. Public
-            profile links stay readable without an account.
+            The directory opens after you sign in. A public profile link
+            still loads without an account.
           </p>
         </div>
 
@@ -366,16 +344,16 @@ export function HomePage() {
               data-scale-scrub
               className="will-change-transform"
               src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=1100&q=85"
-              alt="Creators"
+              alt="Woman in a red dress, walking"
             />
             <div className="network-tile-info">
               <div>
-                <div className="micro" style={{ color: "white" }}>
-                  01 / Creative
+                <div className="micro" style={{ color: "var(--color-paper)" }}>
+                  01
                 </div>
-                <div className="network-tile-name">Creators</div>
+                <div className="network-tile-name">Directory</div>
               </div>
-              <span className="network-tile-meta">View network →</span>
+              <span className="network-tile-meta">Open profiles</span>
             </div>
           </Link>
 
@@ -384,16 +362,16 @@ export function HomePage() {
               data-scale-scrub
               className="will-change-transform"
               src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85"
-              alt="Models"
+              alt="Woman with shopping bags on a city street"
             />
             <div className="network-tile-info">
               <div>
-                <div className="micro" style={{ color: "white" }}>
-                  02 / Brand
+                <div className="micro" style={{ color: "var(--color-paper)" }}>
+                  02
                 </div>
-                <div className="network-tile-name">Models</div>
+                <div className="network-tile-name">Street</div>
               </div>
-              <span className="network-tile-meta">Browse →</span>
+              <span className="network-tile-meta">Open profiles</span>
             </div>
           </Link>
 
@@ -402,16 +380,16 @@ export function HomePage() {
               data-scale-scrub
               className="will-change-transform"
               src="https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=900&q=85"
-              alt="Hosts"
+              alt="Bright room with a wooden table"
             />
             <div className="network-tile-info">
               <div>
-                <div className="micro" style={{ color: "white" }}>
-                  03 / Live
+                <div className="micro" style={{ color: "var(--color-paper)" }}>
+                  03
                 </div>
-                <div className="network-tile-name">Hosts</div>
+                <div className="network-tile-name">Your profile</div>
               </div>
-              <span className="network-tile-meta">Join →</span>
+              <span className="network-tile-meta">Create account</span>
             </div>
           </Link>
         </div>
@@ -431,14 +409,14 @@ export function HomePage() {
           <img
             className="will-change-transform"
             src={IMG("photo-1531123897727-8f129e1688ce", 1500)}
-            alt="Creator and model working"
+            alt="Close portrait in warm light"
             style={{
               height: "100%",
               objectFit: "cover",
-              filter: "saturate(.78)",
+              filter: "saturate(1.08)",
             }}
           />
-          <div className="editorial-label">Talent / Mumbai / 02</div>
+          <div className="editorial-label">003</div>
         </div>
 
         <div
@@ -451,7 +429,7 @@ export function HomePage() {
           }}
         >
           <div className="editorial-number meta" style={{ letterSpacing: ".15em", color: "var(--color-muted-strong)" }}>
-            01 / FOR TALENT
+            003
           </div>
 
           <div>
@@ -466,24 +444,22 @@ export function HomePage() {
                 letterSpacing: "-.06em",
               }}
             >
-              Your time.<br />
-              Your work.<br />
-              <em>Your way.</em>
+              Your rate.<br />
+              Your city.<br />
+              <em>Your jobs.</em>
             </h2>
 
             <p
               className="editorial-copy-text"
               style={{
-                maxWidth: "355px",
+                maxWidth: "38ch",
                 marginTop: "35px",
-                fontSize: "12px",
-                lineHeight: "1.7",
+                fontSize: "16px",
+                lineHeight: "1.6",
                 color: "var(--color-soft)",
               }}
             >
-              Join a network where you choose what you do, when you do it
-              and who you work with. From campaigns and shoots to events
-              and shifts.
+              Put a rate and a city on the profile. Apply to jobs that match.
             </p>
           </div>
         </div>
@@ -520,21 +496,21 @@ export function HomePage() {
               letterSpacing: "-.06em",
             }}
           >
-            Work that<br />
-            moves with <em>you.</em>
+            Jobs on<br />
+            the board.
           </h2>
 
           <p
             className="work-note"
             style={{
-              width: "240px",
-              fontSize: "10px",
+              width: "32ch",
+              fontSize: "16px",
               lineHeight: "1.6",
               color: "var(--color-soft)",
             }}
           >
-            PhotoGigs isn&apos;t built around one kind of job. It&apos;s built
-            around the people doing the work.
+            Campaigns, events, hospitality, retail, and other shoots.
+            The brief is the job. The proposal is the offer.
           </p>
         </div>
 
@@ -544,7 +520,7 @@ export function HomePage() {
               <Link
                 key={item.number}
                 href="/work"
-                className="work-item"
+                className="work-item list-in"
               >
                 <div className="work-number meta" style={{ color: "var(--color-muted-strong)" }}>
                   {item.number}
@@ -561,12 +537,9 @@ export function HomePage() {
                 </div>
                 <div
                   className="work-description"
-                  style={{ fontSize: "9px", color: "#817c73" }}
+                  style={{ fontSize: "14px", color: "var(--color-soft)" }}
                 >
                   {item.description}
-                </div>
-                <div className="work-arrow" style={{ fontSize: "17px", transition: "transform .35s ease" }}>
-                  ↗
                 </div>
               </Link>
             ))}
@@ -604,35 +577,33 @@ export function HomePage() {
               letterSpacing: "-.06em",
             }}
           >
-            Where do you<br />
-            want to <em>start?</em>
+            Photographer<br />
+            or client.
           </h2>
 
           <p
             className="entry-sub"
             style={{
-              width: "235px",
-              fontSize: "10px",
+              width: "32ch",
+              fontSize: "16px",
               lineHeight: "1.6",
               color: "var(--color-soft)",
             }}
           >
-            Two sides of the same network. One account. A different way
-            to work.
+            One account. Talent applies to jobs. A business posts them
+            and accepts a proposal.
           </p>
         </div>
 
         <div
           className="entry-grid"
         >
-          <button
+          <Link
+            href="/signup?type=talent"
             className="entry-card"
             data-rise
             data-role="talent"
-            onClick={() => {
-              setMode("talent");
-              router.push("/signup?type=talent");
-            }}
+            onClick={() => setMode("talent")}
             style={{
               minHeight: "405px",
               padding: "37px 25px 30px",
@@ -650,7 +621,7 @@ export function HomePage() {
           >
             <div style={{ position: "relative", zIndex: 1 }}>
               <div className="entry-small micro" style={{ letterSpacing: ".15em", opacity: ".65" }}>
-                I&apos;m talent
+                Photographer
               </div>
               <div
                 className="entry-big"
@@ -661,8 +632,8 @@ export function HomePage() {
                   letterSpacing: "-.07em",
                 }}
               >
-                Find<br />
-                <em>work.</em>
+                Apply to<br />
+                <em>jobs.</em>
               </div>
             </div>
             <div
@@ -672,36 +643,30 @@ export function HomePage() {
                 borderTop: "1px solid currentColor",
                 display: "flex",
                 justifyContent: "space-between",
-                fontSize: "9px",
-                opacity: ".7",
+                fontSize: "14px",
               }}
             >
-              <span>Create your talent profile</span>
-              <span className="entry-arrow" style={{ fontSize: "18px", transition: "transform .35s ease" }}>
-                ↗
-              </span>
+              <span>Create the profile, then send proposals</span>
             </div>
             <div
               style={{
                 content: '""',
                 position: "absolute",
                 inset: "100% 0 0",
-                background: "#171716",
+                background: "var(--color-bg-dark)",
                 transition: "inset .55s cubic-bezier(.2,.8,.2,1)",
                 zIndex: 0,
               }}
               aria-hidden="true"
             />
-          </button>
+          </Link>
 
-          <button
+          <Link
+            href="/signup?type=business"
             className="entry-card"
             data-rise
             data-role="business"
-            onClick={() => {
-              setMode("business");
-              router.push("/signup?type=business");
-            }}
+            onClick={() => setMode("business")}
             style={{
               minHeight: "405px",
               padding: "37px 25px 30px",
@@ -719,7 +684,7 @@ export function HomePage() {
           >
             <div style={{ position: "relative", zIndex: 1 }}>
               <div className="entry-small micro" style={{ letterSpacing: ".15em", opacity: ".65" }}>
-                I&apos;m a business
+                Client
               </div>
               <div
                 className="entry-big"
@@ -730,8 +695,8 @@ export function HomePage() {
                   letterSpacing: "-.07em",
                 }}
               >
-                Find<br />
-                <em>people.</em>
+                Post<br />
+                <em>a job.</em>
               </div>
             </div>
             <div
@@ -741,27 +706,23 @@ export function HomePage() {
                 borderTop: "1px solid currentColor",
                 display: "flex",
                 justifyContent: "space-between",
-                fontSize: "9px",
-                opacity: ".7",
+                fontSize: "14px",
               }}
             >
-              <span>Build your business account</span>
-              <span className="entry-arrow" style={{ fontSize: "18px", transition: "transform .35s ease" }}>
-                ↗
-              </span>
+              <span>Post a brief and review proposals</span>
             </div>
             <div
               style={{
                 content: '""',
                 position: "absolute",
                 inset: "100% 0 0",
-                background: "#171716",
+                background: "var(--color-bg-dark)",
                 transition: "inset .55s cubic-bezier(.2,.8,.2,1)",
                 zIndex: 0,
               }}
               aria-hidden="true"
             />
-          </button>
+          </Link>
         </div>
       </section>
 
@@ -771,8 +732,8 @@ export function HomePage() {
         style={{
           minHeight: "680px",
           padding: "88px 48px",
-          background: "#161615",
-          color: "white",
+          background: "var(--color-bg-dark)",
+          color: "var(--color-paper)",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
@@ -780,10 +741,10 @@ export function HomePage() {
         aria-labelledby="dark-title"
       >
         <div className="dark-top" style={{ display: "flex", justifyContent: "space-between" }}>
-          <div className="dark-label" style={{ fontSize: "8px", letterSpacing: ".15em", textTransform: "uppercase", color: "rgba(255,255,255,.42)" }}>
-            PhotoGigs / 002
+          <div className="dark-label micro" style={{ color: "var(--color-paper)" }}>
+            004
           </div>
-          <div className="dark-label" style={{ fontSize: "8px", letterSpacing: ".15em", textTransform: "uppercase", color: "rgba(255,255,255,.42)" }}>
+          <div className="dark-label micro" style={{ color: "var(--color-paper)" }}>
             2026
           </div>
         </div>
@@ -799,32 +760,34 @@ export function HomePage() {
             fontSize: "clamp(70px,9vw,145px)",
             lineHeight: ".79",
             letterSpacing: "-.078em",
-            color: "#faf9f6",
+            color: "var(--color-paper)",
           }}
         >
-          The future of work<br />
-          looks a little more<br />
-          <em style={{ color: "#faf9f6", fontStyle: "italic" }}>human.</em>
+          The rate is on<br />
+          the profile. The<br />
+          <em style={{ color: "var(--color-brass)", fontStyle: "italic" }}>job is here.</em>
         </h2>
 
         <div className="dark-bottom" style={{ display: "flex", justifyContent: "space-between" }}>
           <p
             className="dark-copy"
             style={{
-              maxWidth: "310px",
-              fontSize: "10px",
-              lineHeight: "1.65",
-              color: "rgba(255,255,255,.44)",
+              maxWidth: "36ch",
+              fontSize: "16px",
+              lineHeight: "1.6",
+              color: "var(--color-paper)",
             }}
           >
-            Less fixed. More flexible. More choice for the person doing
-            the work, and more possibilities for the person hiring.
+            You see the city, the date, and the price before you accept.
+            Nothing else is charged on this site.
           </p>
-          <div className="dark-label" style={{ fontSize: "8px", letterSpacing: ".15em", textTransform: "uppercase", color: "rgba(255,255,255,.42)" }}>
-            Built around people
+          <div className="dark-label micro" style={{ color: "var(--color-paper)" }}>
+            No checkout yet
           </div>
         </div>
       </section>
+
+      <FAQ />
 
       {/* ─── FINAL CTA ────────────────────────────────────────────── */}
       <section
@@ -838,7 +801,7 @@ export function HomePage() {
         }}
         aria-labelledby="final-title"
       >
-        <div className="micro">Enter the network</div>
+        <div className="micro">005</div>
 
         <h2
           id="final-title"
@@ -852,9 +815,9 @@ export function HomePage() {
             letterSpacing: "-.078em",
           }}
         >
-          Your next<br />
-          hour starts<br />
-          <em>here.</em>
+          Create the<br />
+          account. Then<br />
+          <em>post or apply.</em>
         </h2>
 
         <div
@@ -864,19 +827,17 @@ export function HomePage() {
           <p
             className="final-copy"
             style={{
-              maxWidth: "300px",
-              fontSize: "11px",
+              maxWidth: "36ch",
+              fontSize: "16px",
               lineHeight: "1.6",
               color: "var(--color-soft)",
             }}
           >
-            Join as talent. Join as a business. Build your profile and
-            start from there.
+            Talent sends proposals. A business posts the job and accepts one.
           </p>
 
           <button type="button" id="finalJoin" className="dark-button btn-dark" onClick={openJoinModal}>
             Join PhotoGigs
-            <span>↗</span>
           </button>
         </div>
       </section>

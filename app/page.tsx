@@ -3,9 +3,9 @@ import { JsonLd } from "@/components/json-ld";
 import { organizationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "PhotoGigs — A new way to work.",
+  title: "PhotoGigs: post a job, hire a photographer.",
   description:
-    "Hire creative talent and find flexible work in India. Post jobs, apply with proposals, and build outside the nine-to-five — PhotoGigs.",
+    "PhotoGigs is a photographer directory and a job board in India. Post a brief, send a proposal, accept one. Public profiles can be read without an account.",
   path: "/",
 });
 

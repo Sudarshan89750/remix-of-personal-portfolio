@@ -57,10 +57,7 @@ export function Nav() {
         position: "sticky",
         top: 0,
         zIndex: 50,
-        background: scrolled ? "rgba(243,240,233,.82)" : "transparent",
-        backdropFilter: scrolled ? "blur(16px)" : "none",
-        WebkitBackdropFilter: scrolled ? "blur(16px)" : "none",
-        transition: "background .4s ease, backdrop-filter .4s ease",
+        background: "var(--color-paper)",
       }}
     >
       <Link href="/" className="logo" aria-label="PhotoGigs Home">

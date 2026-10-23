@@ -6,6 +6,7 @@ import { LinkSimple, Camera, User, Check, Copy } from "@phosphor-icons/react";
 import { Button, Input, Spinner, FieldError } from "@/components/ui";
 import { useAuth } from "@/lib/auth-context";
 import { usersApi, ApiError } from "@/lib/api";
+import { signalSuccess } from "@/lib/signal";
 import { SOCIAL_FIELDS, socialUrl, type Socials } from "@/lib/types";
 
 const EMPTY_SOCIALS: Socials = { instagram: "", behance: "", website: "", whatsapp: "" };
@@ -180,6 +181,7 @@ export default function ProfilePage() {
       await usersApi.updateProfile(body);
       await refresh();
       setSaved(true);
+      signalSuccess();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not save your profile.");
     } finally {

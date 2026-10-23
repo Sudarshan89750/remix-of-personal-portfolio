@@ -4,13 +4,13 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Terms",
   description:
-    "Terms of use for PhotoGigs — lawful use, account security, and how work arrangements are handled on the platform.",
+    "Terms for PhotoGigs accounts, job posts, and proposals. Payments and chat are not live.",
   path: "/terms",
 });
 
 export default function TermsPage() {
   return (
-    <div style={{ padding: "80px 48px 120px", maxWidth: 720 }}>
+    <div style={{ padding: "clamp(48px, 8vw, 80px) clamp(20px, 4vw, 48px) 96px", maxWidth: 720 }}>
       <div className="micro">Legal / 02</div>
       <h1
         style={{
@@ -24,7 +24,7 @@ export default function TermsPage() {
       >
         Terms
       </h1>
-      <p style={{ marginTop: 32, fontSize: 13, lineHeight: 1.7, color: "var(--color-soft)" }}>
+      <p style={{ marginTop: 32, fontSize: 16, lineHeight: 1.6, color: "var(--color-soft)" }}>
         By using PhotoGigs you agree to use the network lawfully, keep your account secure, and treat other members
         with respect. A business posts a job, talent applies with a proposal, and the business accepts to assign
         the job. Payments, chat, and disputes inside the product are not live yet. We may suspend accounts that
@@ -32,7 +32,7 @@ export default function TermsPage() {
       </p>
       <p style={{ marginTop: 20 }}>
         <Link href="/" className="btn-dark">
-          Back home <span>↗</span>
+          Back home
         </Link>
       </p>
     </div>

@@ -5,7 +5,7 @@ import { pageMetadata, webPageJsonLd } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "About",
   description:
-    "PhotoGigs is a talent network for creators and businesses that don't fit the usual nine-to-five — post work, find talent, and hire with clarity.",
+    "PhotoGigs is a photographer directory and a job board. Post work, apply, and accept a proposal.",
   path: "/about",
 });
 
@@ -16,31 +16,29 @@ export default function AboutPage() {
         data={webPageJsonLd({
           name: "About PhotoGigs",
           description:
-            "PhotoGigs is a talent network for creators and businesses that don't fit the usual nine-to-five.",
+            "PhotoGigs lists photographers and jobs. You post a brief or you apply.",
           path: "/about",
           type: "AboutPage",
         })}
       />
-      <div style={{ padding: "80px 48px 120px", maxWidth: "820px" }}>
-        <div className="micro">About PhotoGigs</div>
-        <h1 style={{ fontSize: "clamp(2.5rem, 5vw, 4.25rem)", marginTop: "12px", maxWidth: "12ch" }}>
-          A new way to work.
+      <div style={{ padding: "clamp(48px, 8vw, 80px) clamp(20px, 4vw, 48px) 96px", maxWidth: "720px" }}>
+        <h1 style={{ fontSize: "clamp(2.5rem, 5vw, 4.25rem)", maxWidth: "16ch" }}>
+          Photographers, and the jobs they take.
         </h1>
-        <p style={{ marginTop: "28px", fontSize: "17px", lineHeight: 1.75, color: "var(--color-soft)", maxWidth: "48ch" }}>
-          PhotoGigs is a talent network for people and businesses that don&apos;t fit inside the usual nine-to-five. Creators, hosts,
-          operators, and brands meet on one paper-clear surface — post work, find talent, and hire — without the
-          noise of generic gig platforms.
+        <p style={{ marginTop: "28px", fontSize: "16px", lineHeight: 1.6, color: "var(--color-soft)", maxWidth: "48ch" }}>
+          PhotoGigs is a directory and a job board. A client posts a brief with a city, a date, and a budget.
+          A photographer applies with a price. The client accepts one proposal.
         </p>
-        <p style={{ marginTop: "20px", fontSize: "17px", lineHeight: 1.75, color: "var(--color-soft)", maxWidth: "48ch" }}>
-          We believe availability is honest, rates are stated upfront, and hiring should feel like editorial craft — not a
-          race to the bottom.
+        <p style={{ marginTop: "20px", fontSize: "16px", lineHeight: 1.6, color: "var(--color-soft)", maxWidth: "48ch" }}>
+          Chat, payments, a marketplace, and hire links on Instagram or WhatsApp are not live.
+          The profile and the job are.
         </p>
         <div style={{ marginTop: "48px", display: "flex", flexWrap: "wrap", gap: "16px" }}>
           <Link href="/signup" className="btn-dark">
-            Join PhotoGigs <span>→</span>
+            Join PhotoGigs
           </Link>
           <Link href="/business" className="meta" style={{ display: "inline-flex", alignItems: "center", padding: "16px 0", borderBottom: "1px solid var(--color-line)" }}>
-            For business →
+            For business
           </Link>
         </div>
       </div>

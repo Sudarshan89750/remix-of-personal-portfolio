@@ -6,6 +6,8 @@ import { adminApi, ApiError } from "@/lib/api";
 import { fullName, type Me } from "@/lib/types";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { Spinner } from "@/components/ui";
+import { Count, EmptyPlate } from "@/components/ledger";
+import { signalSuccess } from "@/lib/signal";
 import type { AdminTabId } from "@/components/admin-shell";
 
 export default function AdminPage() {
@@ -76,10 +78,10 @@ function AdminInner() {
 
   const metrics = useMemo(
     () => [
-      { label: "Active talent", value: stats.talent.toLocaleString("en-IN") },
-      { label: "Open briefs", value: String(stats.briefs) },
-      { label: "Bookings today", value: String(stats.bookings) },
-      { label: "Monthly GMV", value: `₹${(stats.gmv / 100000).toFixed(1)}L` },
+      { label: "Active talent", value: stats.talent },
+      { label: "Open briefs", value: stats.briefs },
+      { label: "Bookings today", value: stats.bookings },
+      { label: "Recorded", value: null, text: `₹${Number(stats.gmv).toLocaleString("en-IN")}` },
     ],
     [stats]
   );
@@ -89,6 +91,7 @@ function AdminInner() {
     try {
       await adminApi.approve(id);
       setPending((prev) => prev.filter((u) => u.id !== id));
+      signalSuccess();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Approve failed.");
     } finally {
@@ -143,11 +146,15 @@ function AdminInner() {
 
       {tab === "network" ? (
         <>
-          <div className="admin-metrics">
+          <div className="figure-row">
+            <div className="figure figure-lead">
+              <strong>{loading ? "0" : pending.length}</strong>
+              <span>Waiting</span>
+            </div>
             {metrics.map((m) => (
-              <div key={m.label} className="admin-metric">
-                <small>{m.label}</small>
-                <strong>{m.value}</strong>
+              <div key={m.label} className="figure">
+                <strong>{m.value === null ? m.text : <Count value={m.value} />}</strong>
+                <span>{m.label}</span>
               </div>
             ))}
           </div>
@@ -162,10 +169,10 @@ function AdminInner() {
                 <Spinner />
               </div>
             ) : pending.length === 0 ? (
-              <p className="admin-empty">Queue clear — no pending users.</p>
+              <EmptyPlate title="Queue clear." detail="No accounts are waiting for approval." />
             ) : (
               pending.map((u) => (
-                <div key={u.id} className="admin-row pending">
+                <div key={u.id} className="admin-row pending list-in">
                   <div>
                     <span className="name">{fullName(u)}</span>
                     <div className="muted" style={{ marginTop: 4 }}>
@@ -194,9 +201,7 @@ function AdminInner() {
 
       {tab === "talent" || tab === "business" || tab === "bookings" || tab === "payments" || tab === "trust" ? (
         <div className="admin-panel">
-          <p className="admin-empty">
-            No {tab} records yet. This view will fill from the database as data lands.
-          </p>
+          <EmptyPlate title="Nothing filed yet." detail="This view fills from the database as records land." />
         </div>
       ) : null}
     </div>

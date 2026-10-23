@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "PhotoGigs — A new way to work.";
+export const alt = "PhotoGigs. Post a job. Hire a photographer.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

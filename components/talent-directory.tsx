@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { MagnifyingGlass } from "@phosphor-icons/react";
+import { MagnifyingGlass, ArrowRight } from "@phosphor-icons/react";
 import { usersApi, searchApi } from "@/lib/api";
 import { fullName, initials, type PublicProfile } from "@/lib/types";
 import { useRequireAuth } from "@/lib/use-require-auth";
@@ -100,7 +100,7 @@ export function TalentDirectory() {
                     >
                       {p.avatar_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={p.avatar_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        <img src={p.avatar_url} alt={`${fullName(p)} profile photo`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                       ) : (
                         initials(p)
                       )}
@@ -115,9 +115,7 @@ export function TalentDirectory() {
                           : ""}
                       </p>
                     </div>
-                    <span className="work-arrow" aria-hidden>
-                      →
-                    </span>
+                    <ArrowRight size={18} aria-hidden />
                   </Link>
                 </li>
               );

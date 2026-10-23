@@ -9,15 +9,15 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "dark" | "join";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[3px] font-sans transition-all duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ink)] disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap";
+  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[2px] font-mono uppercase tracking-[0.14em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ink)] disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap";
 
 const variants: Record<Variant, string> = {
-  dark: "bg-[var(--color-ink)] text-white text-[11px] px-5 py-3.5 gap-[18px] hover:-translate-y-[3px] hover:gap-[25px] active:translate-y-0",
-  join: "bg-[var(--color-ink)] text-white text-[11px] px-5 py-3 hover:-translate-y-[2px] hover:bg-[var(--color-ink-hover)] active:translate-y-0",
+  dark: "bg-[var(--color-brass)] text-[var(--color-ink)] text-[11px] px-5 py-3.5 gap-3 hover:bg-[var(--color-brass-deep)]",
+  join: "bg-[var(--color-brass)] text-[var(--color-ink)] text-[11px] px-5 py-3 hover:bg-[var(--color-brass-deep)]",
   secondary: "border border-[var(--color-line)] text-[var(--color-ink)] text-[11px] px-5 py-3.5 hover:border-[var(--color-ink)] hover:bg-[var(--color-paper2)] active:bg-[var(--color-paper2)]",
   ghost: "text-[var(--color-soft)] text-[11px] px-3 py-2 hover:border-b hover:border-[var(--color-ink)] active:opacity-70",
   danger: "border border-[var(--color-destructive)]/40 text-[var(--color-destructive)] text-[11px] px-5 py-3.5 hover:bg-[var(--color-destructive)]/10 active:bg-[var(--color-destructive)]/20",
-  primary: "bg-[var(--color-ink)] text-white text-[11px] px-5 py-3.5 hover:bg-[var(--color-ink-hover)] active:bg-[#1a1a18]",
+  primary: "bg-[var(--color-brass)] text-[var(--color-ink)] text-[11px] px-5 py-3.5 hover:bg-[var(--color-brass-deep)]",
 };
 
 const sizes: Record<Size, string> = {
@@ -155,7 +155,7 @@ export function Avatar({
     >
       <div className="card-shell h-full w-full overflow-hidden">
         {src ? (
-          <img src={src} alt={name} className="h-full w-full object-cover" style={{ filter: "saturate(.82) contrast(1.03)" }} />
+          <img src={src} alt={name} className="h-full w-full object-cover" style={{ filter: "saturate(1.08)" }} />
         ) : (
           <div
             aria-hidden

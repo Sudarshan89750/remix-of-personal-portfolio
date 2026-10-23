@@ -6,6 +6,8 @@ import Link from "next/link";
 import { jobsApi, ApiError } from "@/lib/api";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { Spinner } from "@/components/ui";
+import { DigitField } from "@/components/digit-field";
+import { signalSuccess } from "@/lib/signal";
 
 const CATEGORIES = ["Creative", "Events", "Hospitality", "Retail", "Campaigns", "Operations"];
 
@@ -41,6 +43,7 @@ export default function NewWorkPage() {
         eventDate: eventDate || undefined,
         duration: duration.trim() || undefined,
       });
+      signalSuccess();
       router.push(`/work/${job._id}`);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not create job.");
@@ -113,19 +116,7 @@ export default function NewWorkPage() {
               ))}
             </select>
           </label>
-          <label>
-            <span className="meta">Budget (INR)</span>
-            <input
-              className="input-field"
-              style={{ marginTop: 8, width: "100%" }}
-              type="number"
-              min={1}
-              step={1}
-              value={budget}
-              onChange={(e) => setBudget(e.target.value)}
-              required
-            />
-          </label>
+          <DigitField label="Budget (INR)" value={budget} onChange={setBudget} />
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
           <label>
@@ -161,7 +152,7 @@ export default function NewWorkPage() {
         </label>
         {error ? <p style={{ color: "var(--color-destructive)", fontSize: 14 }}>{error}</p> : null}
         <button type="submit" className="btn-dark" disabled={busy} style={{ alignSelf: "flex-start", opacity: busy ? 0.7 : 1 }}>
-          {busy ? "Publishing…" : "Publish"} <span>→</span>
+          {busy ? "Publishing…" : "Publish"}
         </button>
       </form>
     </div>

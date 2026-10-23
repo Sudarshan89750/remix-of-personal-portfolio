@@ -10,7 +10,6 @@ import {
   CurrencyInr,
   ShieldCheck,
   SignOut,
-  ArrowLeft,
 } from "@phosphor-icons/react";
 import { useAuth } from "@/lib/auth-context";
 
@@ -36,7 +35,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="admin-shell">
       <aside className="admin-rail" aria-label="Admin">
         <Link href="/admin" className="admin-rail-logo" aria-label="Operations">
-          OPS
+          Pg
         </Link>
         <nav className="admin-rail-nav">
           {ADMIN_TABS.map(({ id, label, Icon }) => {
@@ -47,49 +46,36 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 key={id}
                 href={href}
                 className={`admin-rail-btn${active ? " active" : ""}`}
-                title={label}
-                aria-label={label}
                 aria-current={active ? "page" : undefined}
               >
                 <Icon size={18} weight={active ? "fill" : "regular"} />
+                <span className="admin-rail-label">{label}</span>
               </Link>
             );
           })}
         </nav>
-        <Link href="/dashboard" className="admin-rail-btn" title="Exit to app" aria-label="Exit to app">
-          <ArrowLeft size={18} />
+        <Link href="/dashboard" className="admin-rail-back">
+          Back to the desk
         </Link>
       </aside>
 
       <div className="admin-stage">
         <header className="admin-top">
-          <div className="admin-brand">
-            <span className="logo">PhotoGigs</span>
-            <span className="micro">Operations</span>
-          </div>
-          <nav className="admin-tabs" aria-label="Admin sections">
-            {ADMIN_TABS.map(({ id, label }) => {
-              const href = id === "network" ? "/admin" : `/admin?tab=${id}`;
-              const active = tab === id || (id === "network" && !search.get("tab"));
-              return (
-                <Link key={id} href={href} className={`admin-tab${active ? " active" : ""}`}>
-                  {label}
-                </Link>
-              );
-            })}
-          </nav>
+          <p className="micro">Operations</p>
           <div className="admin-top-right">
-            <span className="micro">System healthy</span>
-            <button
-              type="button"
-              className="admin-exit"
-              onClick={async () => {
-                await logout();
-                router.replace("/");
-              }}
-            >
-              <SignOut size={14} /> Sign out
-            </button>
+          <Link href="/dashboard" className="admin-top-back">
+            Desk
+          </Link>
+          <button
+            type="button"
+            className="admin-exit"
+            onClick={async () => {
+              await logout();
+              router.replace("/");
+            }}
+          >
+            <SignOut size={14} /> Sign out
+          </button>
           </div>
         </header>
         <div className="admin-main" data-path={pathname}>
