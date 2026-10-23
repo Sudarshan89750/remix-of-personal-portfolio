@@ -30,15 +30,12 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env — secrets stay out of git; examples are safe to commit
+# env — real files and examples stay out of git
 .env
+.env.*
 .env.local
-.env.development.local
-.env.test.local
-.env.production.local
-.env*.local
-!.env.example
-!.env.local.example
+.env.example
+.env.local.example
 
 # vercel
 .vercel
