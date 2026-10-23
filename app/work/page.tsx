@@ -1,0 +1,228 @@
+"use client";
+
+import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { jobsApi, proposalsApi } from "@/lib/api";
+import type { Job, Proposal } from "@/lib/types";
+import { useRequireAuth } from "@/lib/use-require-auth";
+import { Spinner } from "@/components/ui";
+
+const CATEGORIES = ["All", "Creative", "Events", "Hospitality", "Retail", "Campaigns", "Operations"];
+
+type Tab = "open" | "posted" | "assigned" | "proposals";
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "open", label: "Browse" },
+  { id: "posted", label: "My posts" },
+  { id: "assigned", label: "Assigned to me" },
+  { id: "proposals", label: "My proposals" },
+];
+
+function isTab(v: string | null): v is Tab {
+  return v === "open" || v === "posted" || v === "assigned" || v === "proposals";
+}
+
+function money(n: number) {
+  return `₹${Number(n).toLocaleString("en-IN")}`;
+}
+
+function WorkBoard() {
+  const { user, loading: authLoading } = useRequireAuth();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const initial = searchParams.get("tab");
+  const [tab, setTab] = useState<Tab>(isTab(initial) ? initial : "open");
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [proposals, setProposals] = useState<Proposal[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [category, setCategory] = useState("All");
+  const [status, setStatus] = useState("open");
+
+  useEffect(() => {
+    const t = searchParams.get("tab");
+    if (isTab(t) && t !== tab) setTab(t);
+  }, [searchParams, tab]);
+
+  function selectTab(next: Tab) {
+    setTab(next);
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "open") params.delete("tab");
+    else params.set("tab", next);
+    const q = params.toString();
+    router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
+  }
+
+  useEffect(() => {
+    if (authLoading || !user) return;
+    let cancelled = false;
+    (async () => {
+      setLoading(true);
+      setError("");
+      try {
+        if (tab === "proposals") {
+          const mine = await proposalsApi.mine();
+          if (!cancelled) {
+            setProposals(mine);
+            setJobs([]);
+          }
+        } else if (tab === "posted") {
+          const data = await jobsApi.myPosted();
+          if (!cancelled) {
+            setJobs(data.items ?? []);
+            setProposals([]);
+          }
+        } else if (tab === "assigned") {
+          const data = await jobsApi.myAssigned();
+          if (!cancelled) {
+            setJobs(data.items ?? []);
+            setProposals([]);
+          }
+        } else {
+          const data = await jobsApi.list({
+            page: 1,
+            limit: 50,
+            status: status || undefined,
+            category: category === "All" ? undefined : category,
+          });
+          if (!cancelled) {
+            setJobs(data.items ?? []);
+            setProposals([]);
+          }
+        }
+      } catch (e) {
+        if (!cancelled) {
+          setError(e instanceof Error ? e.message : "Could not load work.");
+          setJobs([]);
+          setProposals([]);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user, tab, category, status]);
+
+  if (authLoading || !user) {
+    return (
+      <div style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <Spinner />
+      </div>
+    );
+  }
+
+  return (
+    <div className="app-page">
+      <div className="dash-head">
+        <div>
+          <div className="micro">Work board</div>
+          <h1 className="dash-title">Work</h1>
+        </div>
+        <Link href="/work/new" className="btn-join">
+          Post work →
+        </Link>
+      </div>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 18 }}>
+        {TABS.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            className={`dash-chip${tab === id ? " on" : ""}`}
+            onClick={() => selectTab(id)}
+            style={tab === id ? { borderColor: "var(--color-ink)", color: "var(--color-ink)" } : undefined}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "open" ? (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 18 }}>
+          <select className="input-field" value={status} onChange={(e) => setStatus(e.target.value)} style={{ maxWidth: 160 }} aria-label="Filter by status">
+            <option value="open">Open</option>
+            <option value="">Any status</option>
+            <option value="assigned">Assigned</option>
+            <option value="closed">Closed</option>
+          </select>
+          <select className="input-field" value={category} onChange={(e) => setCategory(e.target.value)} style={{ maxWidth: 200 }} aria-label="Filter by category">
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+
+      {error ? <p style={{ marginBottom: 16, color: "var(--color-destructive)" }}>{error}</p> : null}
+
+      {loading ? (
+        <div style={{ padding: 48, display: "flex", justifyContent: "center" }}>
+          <Spinner />
+        </div>
+      ) : tab === "proposals" ? (
+        proposals.length === 0 ? (
+          <p style={{ color: "var(--color-soft)" }}>You haven&apos;t sent any proposals yet. Browse open work to apply.</p>
+        ) : (
+          <div className="dash-board">
+            {proposals.map((p) => (
+              <Link key={p._id} href={`/work/${p.jobId}`} className="dash-list-row">
+                <div>
+                  <div className="name">Proposal · {money(p.proposedPrice)}</div>
+                  <div className="micro" style={{ marginTop: 4 }}>
+                    {p.coverLetter.slice(0, 80)}
+                    {p.coverLetter.length > 80 ? "…" : ""}
+                  </div>
+                </div>
+                <div className="pct">{p.status}</div>
+              </Link>
+            ))}
+          </div>
+        )
+      ) : jobs.length === 0 ? (
+        <p style={{ color: "var(--color-soft)" }}>
+          {tab === "posted"
+            ? "No jobs posted yet."
+            : tab === "assigned"
+              ? "No jobs assigned to you yet."
+              : "No jobs match these filters yet."}
+        </p>
+      ) : (
+        <div className="dash-board">
+          {jobs.map((job) => (
+            <Link key={job._id} href={`/work/${job._id}`} className="dash-list-row">
+              <div>
+                <div className="name">{job.title}</div>
+                <div className="micro" style={{ marginTop: 4 }}>
+                  {job.category}
+                  {job.city ? ` · ${job.city}` : ""}
+                </div>
+              </div>
+              <div className="amt">{money(job.budget)}</div>
+              <div className="pct">{job.status}</div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function WorkPage() {
+  return (
+    <Suspense
+      fallback={
+        <div style={{ minHeight: "60vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <Spinner />
+        </div>
+      }
+    >
+      <WorkBoard />
+    </Suspense>
+  );
+}
