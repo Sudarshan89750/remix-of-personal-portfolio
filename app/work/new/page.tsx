@@ -21,6 +21,8 @@ export default function NewWorkPage() {
   const [city, setCity] = useState("");
   const [eventDate, setEventDate] = useState("");
   const [duration, setDuration] = useState("");
+  const [expiresAt, setExpiresAt] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -32,8 +34,25 @@ export default function NewWorkPage() {
       setError("Title, description, and a valid budget are required.");
       return;
     }
+    if (files.length > 4) {
+      setError("A brief can carry up to 4 images.");
+      return;
+    }
+    if (expiresAt && new Date(expiresAt).getTime() <= Date.now()) {
+      setError("The close time has to be in the future.");
+      return;
+    }
     setBusy(true);
     try {
+      const imageUrls: string[] = [];
+      for (const file of files) {
+        const body = new FormData();
+        body.append("file", file);
+        const res = await fetch("/api/media/upload", { method: "POST", body });
+        const json = (await res.json()) as { url?: string; error?: string };
+        if (!res.ok || !json.url) throw new Error(json.error || "Could not store the image.");
+        imageUrls.push(json.url);
+      }
       const job = await jobsApi.create({
         title: title.trim(),
         description: description.trim(),
@@ -42,6 +61,8 @@ export default function NewWorkPage() {
         city: city.trim() || undefined,
         eventDate: eventDate || undefined,
         duration: duration.trim() || undefined,
+        imageUrls,
+        expiresAt: expiresAt ? new Date(expiresAt).toISOString() : undefined,
       });
       signalSuccess();
       router.push(`/work/${job._id}`);
@@ -140,6 +161,30 @@ export default function NewWorkPage() {
             />
           </label>
         </div>
+        <label>
+          <span className="meta">Photos (optional, up to 4)</span>
+          <input
+            className="input-field"
+            style={{ marginTop: 8, width: "100%" }}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 4))}
+          />
+        </label>
+        <label>
+          <span className="meta">Open until (optional)</span>
+          <input
+            className="input-field"
+            style={{ marginTop: 8, width: "100%" }}
+            type="datetime-local"
+            value={expiresAt}
+            onChange={(e) => setExpiresAt(e.target.value)}
+          />
+          <span className="meta" style={{ display: "block", marginTop: 8 }}>
+            Leave this blank and the brief stays open until you close it.
+          </span>
+        </label>
         <label>
           <span className="meta">Duration (optional)</span>
           <input

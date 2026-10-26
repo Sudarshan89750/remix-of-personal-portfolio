@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { jobsApi, proposalsApi, ApiError } from "@/lib/api";
+import { jobExpired } from "@/lib/supabase-data";
 import type { Job, Proposal } from "@/lib/types";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { Spinner } from "@/components/ui";
@@ -28,7 +29,8 @@ export default function WorkDetailPage() {
 
   const isOwner = !!(user && job && job.clientId === user.id);
   const isAssignee = !!(user && job && job.freelancerId === user.id);
-  const canApply = !!(user && job && job.status === "open" && !isOwner);
+  const expired = !!(job && jobExpired(job));
+  const canApply = !!(user && job && job.status === "open" && !expired && !isOwner);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -165,7 +167,7 @@ export default function WorkDetailPage() {
       ) : (
         <>
           <div className="micro" style={{ marginTop: 28 }}>
-            {job.category} · {job.status}
+            {job.category} · {expired ? "expired" : job.status}
             {isOwner ? " · your post" : ""}
             {isAssignee ? " · assigned to you" : ""}
           </div>
@@ -177,8 +179,21 @@ export default function WorkDetailPage() {
             {job.city ? ` · ${job.city}` : ""}
             {job.eventDate ? ` · ${job.eventDate}` : ""}
             {job.duration ? ` · ${job.duration}` : ""}
+            {job.expiresAt ? ` · open until ${new Date(job.expiresAt).toLocaleString("en-IN")}` : ""}
           </p>
+          {job.imageUrls && job.imageUrls.length > 0 ? (
+            <div style={{ display: "grid", gap: 12, marginTop: 28 }}>
+              {job.imageUrls.map((url) => (
+                <img key={url} src={url} alt="" style={{ width: "100%", height: "auto" }} />
+              ))}
+            </div>
+          ) : null}
           <p style={{ marginTop: 28, fontSize: 16, lineHeight: 1.7, whiteSpace: "pre-wrap" }}>{job.description}</p>
+          {expired ? (
+            <p className="meta" style={{ marginTop: 16 }}>
+              This brief reached its close time.
+            </p>
+          ) : null}
 
           {isOwner && job.status !== "closed" ? (
             <div style={{ marginTop: 24 }}>

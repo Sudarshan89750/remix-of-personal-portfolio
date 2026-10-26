@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { jobsApi, proposalsApi } from "@/lib/api";
+import { jobExpired } from "@/lib/supabase-data";
 import type { Job, Proposal } from "@/lib/types";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { Spinner } from "@/components/ui";
@@ -208,15 +209,24 @@ function WorkBoard() {
         <div className="dash-board">
           {jobs.map((job) => (
             <Link key={job._id} href={`/work/${job._id}`} className="dash-list-row">
-              <div>
+              <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+                {job.imageUrls?.[0] ? (
+                  <img
+                    src={job.imageUrls[0]}
+                    alt=""
+                    style={{ width: 56, height: 72, objectFit: "contain", background: "var(--color-paper2)" }}
+                  />
+                ) : null}
+                <div>
                 <div className="name">{job.title}</div>
                 <div className="micro" style={{ marginTop: 4 }}>
                   {job.category}
                   {job.city ? ` · ${job.city}` : ""}
                 </div>
+                </div>
               </div>
               <div className="amt">{money(job.budget)}</div>
-              <Ticket status={job.status} />
+              <Ticket status={jobExpired(job) ? "expired" : job.status} />
             </Link>
           ))}
         </div>

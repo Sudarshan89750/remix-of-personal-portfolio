@@ -21,7 +21,7 @@ export const UPCOMING = [
   },
   {
     name: "Photo upload",
-    detail: "Upload a portrait. Profiles use a photo URL until then.",
+    detail: "A portrait on the profile. A job brief can already carry photos.",
   },
   {
     name: "Hire channels",

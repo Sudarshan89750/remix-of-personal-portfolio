@@ -95,6 +95,8 @@ export const jobsApi = {
         city: body.city,
         eventDate: body.eventDate,
         duration: body.duration,
+        imageUrls: body.imageUrls,
+        expiresAt: body.expiresAt,
       })
     ),
   myPosted: () => wrap(sbMyPosted()),

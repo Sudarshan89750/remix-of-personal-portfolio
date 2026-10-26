@@ -33,7 +33,14 @@ function mapJob(row: Record<string, unknown>): Job {
     createdAt: String(row.created_at ?? new Date().toISOString()),
     eventDate: row.event_date ? String(row.event_date) : undefined,
     duration: (row.duration as string) ?? undefined,
+    imageUrls: Array.isArray(row.image_urls) ? (row.image_urls as string[]) : [],
+    expiresAt: row.expires_at ? String(row.expires_at) : undefined,
   };
+}
+
+export function jobExpired(job: { status: string; expiresAt?: string }) {
+  if (job.status !== "open" || !job.expiresAt) return false;
+  return new Date(job.expiresAt).getTime() <= Date.now();
 }
 
 function mapPublic(row: Record<string, unknown>): PublicProfile {
@@ -77,7 +84,9 @@ export async function sbListJobs(params?: {
   q = q.limit(params?.limit ?? 50);
   const { data, error } = await q;
   if (error) throw new Error(error.message);
-  return listOf((data ?? []).map((r) => mapJob(r as Record<string, unknown>)));
+  let items = (data ?? []).map((r) => mapJob(r as Record<string, unknown>));
+  if (params?.status === "open") items = items.filter((job) => !jobExpired(job));
+  return listOf(items);
 }
 
 export async function sbGetJob(id: string): Promise<Job> {
@@ -95,10 +104,33 @@ export async function sbCreateJob(body: {
   city?: string;
   eventDate?: string;
   duration?: string;
+  imageUrls?: string[];
+  expiresAt?: string;
 }): Promise<Job> {
   const supabase = createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error("Not signed in");
+  const images = body.imageUrls ?? [];
+  if (images.length > 4) throw new Error("A brief can carry up to 4 images.");
+  for (const url of images) {
+    let parsed: URL;
+    try {
+      parsed = new URL(url);
+    } catch {
+      throw new Error("Invalid image address.");
+    }
+    if (parsed.protocol !== "https:" || parsed.hostname !== "res.cloudinary.com") {
+      throw new Error("Images must come from Cloudinary.");
+    }
+  }
+  let expiresAt: string | null = null;
+  if (body.expiresAt) {
+    const when = new Date(body.expiresAt);
+    if (Number.isNaN(when.getTime()) || when.getTime() <= Date.now()) {
+      throw new Error("The close time has to be in the future.");
+    }
+    expiresAt = when.toISOString();
+  }
   const { data, error } = await supabase
     .from("jobs")
     .insert({
@@ -110,6 +142,8 @@ export async function sbCreateJob(body: {
       city: body.city ?? null,
       event_date: body.eventDate ?? null,
       duration: body.duration ?? null,
+      image_urls: images,
+      expires_at: expiresAt,
       status: "open",
     })
     .select("*")

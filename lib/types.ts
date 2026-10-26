@@ -52,6 +52,8 @@ export type Job = {
   createdAt: string;
   eventDate?: string;
   duration?: string;
+  imageUrls?: string[];
+  expiresAt?: string;
   deliverables?: string;
   requirements?: string[];
 };
