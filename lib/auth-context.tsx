@@ -19,7 +19,8 @@ type AuthCtx = {
   loading: boolean;
   refresh: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
-  signup: (firstName: string, lastName: string, email: string, password: string) => Promise<void>;
+  signup: (firstName: string, lastName: string, email: string, password: string) => Promise<"code" | "done">;
+  verifyCode: (email: string, code: string) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -165,17 +166,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else {
         const payload = (await mailed.json().catch(() => null)) as { error?: string; confirm?: boolean } | null;
         if (!mailed.ok) throw new ApiError(payload?.error || "Could not create the account.", mailed.status);
-        if (payload?.confirm) {
-          throw new ApiError("Confirm your email, then sign in. We sent a link to that address.", 202);
-        }
+        if (payload?.confirm) return "code";
       }
       const me = await loadMeAfterSignup(accountType);
       if (me?.role === "business") setMode("business");
       else setMode("talent");
       setUser(me);
+      return "done";
     },
     []
   );
+
+  const verifyCode = useCallback(async (email: string, code: string) => {
+    const accountType = getMode() === "business" ? "business" : "talent";
+    const supabase = createClient();
+    const { error } = await supabase.auth.verifyOtp({ email, token: code.trim(), type: "signup" });
+    if (error) throw new ApiError("That code is wrong or expired.", 400);
+    const me = await loadMeAfterSignup(accountType);
+    if (me?.role === "business") setMode("business");
+    else setMode("talent");
+    setUser(me);
+  }, []);
 
   const logout = useCallback(async () => {
     try {
@@ -187,7 +198,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <Ctx.Provider value={{ user, loading, refresh, login, signup, logout }}>
+    <Ctx.Provider value={{ user, loading, refresh, login, signup, verifyCode, logout }}>
       {children}
     </Ctx.Provider>
   );

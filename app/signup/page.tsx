@@ -20,7 +20,8 @@ export default function SignupPage() {
 function SignupForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const { signup } = useAuth();
+  const { signup, verifyCode } = useAuth();
+  const [pending, setPending] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -32,6 +33,21 @@ function SignupForm() {
   useEffect(() => {
     setMode(type);
   }, [type]);
+
+  const destination = params.get("next") ? next : type === "business" ? "/work/new" : "/work";
+
+  async function onCode(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      await verifyCode(pending, String(new FormData(e.currentTarget).get("code") ?? ""));
+      router.push(destination);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not check that code. Try again.");
+      setBusy(false);
+    }
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -53,9 +69,13 @@ function SignupForm() {
     setBusy(true);
     try {
       setMode(type);
-      await signup(firstName, lastName, email, password);
-      const dest = params.get("next") ? next : type === "business" ? "/work/new" : "/work";
-      router.push(dest);
+      const result = await signup(firstName, lastName, email, password);
+      if (result === "code") {
+        setPending(email.toLowerCase());
+        setBusy(false);
+        return;
+      }
+      router.push(destination);
     } catch (err) {
       if (err instanceof ApiError && err.status === 202) {
         setError("");
@@ -111,6 +131,35 @@ function SignupForm() {
           </Link>
         </p>
 
+        {pending ? (
+          <form onSubmit={onCode} style={{ marginTop: 32, display: "flex", flexDirection: "column", gap: 18 }}>
+            <FieldError>{error}</FieldError>
+            <p style={{ fontSize: 14, lineHeight: 1.6 }}>We sent a code to {pending}. Enter it to finish.</p>
+            <Input
+              name="code"
+              label="Code"
+              required
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6,8}"
+              maxLength={8}
+              placeholder="123456"
+            />
+            <Button type="submit" variant="join" size="lg" fullWidth disabled={busy}>
+              {busy ? <Spinner /> : <>Confirm and continue</>}
+            </Button>
+            <button
+              type="button"
+              onClick={() => {
+                setPending("");
+                setError("");
+              }}
+              style={{ fontSize: 14, color: "var(--color-soft)", textAlign: "left" }}
+            >
+              Use a different email
+            </button>
+          </form>
+        ) : (
         <form onSubmit={onSubmit} style={{ marginTop: 32, display: "flex", flexDirection: "column", gap: 18 }}>
           <FieldError>{error}</FieldError>
           {notice ? (
@@ -131,8 +180,8 @@ function SignupForm() {
           />
           <p style={{ fontSize: 16, lineHeight: 1.5, color: "var(--color-soft)" }}>
             {type === "business"
-              ? "Confirm the email, then sign in and post a gig."
-              : "Confirm the email, then sign in to browse open gigs and apply."}
+              ? "We email a code to confirm the address, then you can post a gig."
+              : "We email a code to confirm the address, then you can browse open gigs and apply."}
           </p>
           <Button type="submit" variant="join" size="lg" fullWidth disabled={busy}>
             {busy ? <Spinner /> : <>Create {typeLabel} account</>}
@@ -147,6 +196,7 @@ function SignupForm() {
             </Link>
           </p>
         </form>
+        )}
       </div>
 
       <div style={{ position: "relative", alignSelf: "stretch", minHeight: 560 }}>

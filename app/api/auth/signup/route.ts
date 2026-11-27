@@ -68,7 +68,7 @@ export async function POST(request: Request) {
       data: { first_name: firstName, last_name: lastName, account_type: accountType },
     },
   });
-  if (error || !data.properties?.action_link || !data.user?.id) {
+  if (error || !data.properties?.email_otp || !data.user?.id) {
     const message = error?.message ?? "Could not create the account.";
     const status = /already|registered|exists/i.test(message) ? 409 : 400;
     return NextResponse.json({ error: message }, { status });
@@ -77,8 +77,8 @@ export async function POST(request: Request) {
   try {
     await sendMail({
       to: email,
-      subject: "Confirm your PhotoGigs account",
-      text: `Confirm this address to finish the account.\n\n${data.properties.action_link}\n`,
+      subject: `Your PhotoGigs code: ${data.properties.email_otp}`,
+      text: `Your PhotoGigs code is ${data.properties.email_otp}\n\nEnter it on the sign-up page to finish the account. It works for one hour. If you did not ask for it, ignore this email.\n`,
     });
   } catch (err) {
     console.error("signup mail failed", err instanceof Error ? err.message : "unknown");

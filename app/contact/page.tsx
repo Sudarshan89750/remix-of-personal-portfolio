@@ -1,4 +1,3 @@
-import { ContactForm } from "@/components/contact-form";
 import { JsonLd } from "@/components/json-ld";
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_LABEL } from "@/lib/contact";
 import { pageMetadata, siteUrl } from "@/lib/seo";
@@ -83,7 +82,6 @@ export default function ContactPage() {
             </a>
           </div>
         </div>
-        <ContactForm />
       </div>
     </div>
   );
