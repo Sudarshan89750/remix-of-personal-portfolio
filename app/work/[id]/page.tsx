@@ -8,6 +8,9 @@ import { jobExpired } from "@/lib/supabase-data";
 import type { Job, Proposal } from "@/lib/types";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { Spinner } from "@/components/ui";
+import { BidBar } from "@/components/bid-bar";
+import { JobThread } from "@/components/job-thread";
+import { JobReviewForm } from "@/components/job-review";
 
 function money(n: number) {
   return `₹${Number(n).toLocaleString("en-IN")}`;
@@ -31,6 +34,12 @@ export default function WorkDetailPage() {
   const isAssignee = !!(user && job && job.freelancerId === user.id);
   const expired = !!(job && jobExpired(job));
   const canApply = !!(user && job && job.status === "open" && !expired && !isOwner);
+  const hired = !!(job && job.freelancerId && (job.status === "assigned" || job.status === "closed"));
+  const agreed = hired
+    ? proposals.find((p) => p.status === "accepted") ?? (myProposal?.status === "accepted" ? myProposal : null)
+    : null;
+  const canNote = !!(user && job && (isOwner || isAssignee || myProposal));
+  const reviewSubject = isOwner ? job?.freelancerId : isAssignee ? job?.clientId : undefined;
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -195,6 +204,12 @@ export default function WorkDetailPage() {
             </p>
           ) : null}
 
+          {hired && agreed ? (
+            <p style={{ marginTop: 20, fontSize: 16, lineHeight: 1.6, maxWidth: "46ch" }}>
+              Agreed price {money(agreed.proposedPrice)}. You pay each other directly. PhotoGigs does not take the payment.
+            </p>
+          ) : null}
+
           {isOwner && job.status !== "closed" ? (
             <div style={{ marginTop: 24 }}>
               <button
@@ -212,7 +227,7 @@ export default function WorkDetailPage() {
           {msg ? <p style={{ marginTop: 20, fontSize: 14, color: "var(--color-soft)" }}>{msg}</p> : null}
 
           {canApply && !myProposal ? (
-            <section style={{ marginTop: 56, paddingTop: 32, borderTop: "1px solid var(--color-line)" }}>
+            <section id="proposal" style={{ marginTop: 56, paddingTop: 32, borderTop: "1px solid var(--color-line)", scrollMarginTop: 72 }}>
               <h2 style={{ fontSize: "1.75rem" }}>Submit a proposal</h2>
               <p className="meta" style={{ marginTop: 8 }}>
                 Short note + your rate
@@ -323,6 +338,21 @@ export default function WorkDetailPage() {
               </div>
             </section>
           ) : null}
+
+          {user && canNote ? <JobThread jobId={job._id} userId={user.id} /> : null}
+          {user && hired && reviewSubject ? <JobReviewForm jobId={job._id} subjectId={reviewSubject} /> : null}
+
+          <BidBar label={hired && agreed ? "Agreed price" : "Budget"} amount={hired && agreed ? agreed.proposedPrice : job.budget}>
+            {canApply && !myProposal ? (
+              <a href="#proposal" className="btn-dark">
+                Send proposal
+              </a>
+            ) : isOwner && job.status === "open" ? (
+              <span className="meta">
+                {proposals.length} proposal{proposals.length === 1 ? "" : "s"}
+              </span>
+            ) : null}
+          </BidBar>
         </>
       )}
     </div>

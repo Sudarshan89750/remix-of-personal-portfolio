@@ -12,6 +12,14 @@ export function Footer() {
           <span className="flip-face">Upcoming</span>
           <span className="flip-face flip-back" aria-hidden="true">Not live</span>
         </Link>
+        <Link href="/loans" className="footer-link flip-link">
+          <span className="flip-face">Loans</span>
+          <span className="flip-face flip-back" aria-hidden="true">Apply</span>
+        </Link>
+        <Link href="/contact" className="footer-link flip-link">
+          <span className="flip-face">Contact</span>
+          <span className="flip-face flip-back" aria-hidden="true">Write</span>
+        </Link>
         <Link href="/about" className="footer-link flip-link">
           <span className="flip-face">About</span>
           <span className="flip-face flip-back" aria-hidden="true">The story</span>

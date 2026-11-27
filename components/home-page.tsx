@@ -6,18 +6,11 @@ import { FAQ } from "@/components/faq";
 import { ScrollLetters } from "@/components/scroll-letters";
 import { VelocityMarquee } from "@/components/velocity-marquee";
 import { openJoinModal } from "@/lib/join";
+import { JOB_CATEGORIES } from "@/lib/categories";
+import { LOANS } from "@/lib/loans";
 import { setMode } from "@/lib/mode";
 
-const categories = [
-  "Weddings",
-  "Portraits",
-  "Editorial",
-  "Events",
-  "Commercial",
-  "Product",
-  "Documentary",
-  "Food",
-];
+const categories: string[] = [...JOB_CATEGORIES];
 
 const workTypes = [
   {
@@ -261,7 +254,7 @@ export function HomePage() {
               fontWeight: 400,
               fontSize: "clamp(49px, 5.3vw, 84px)",
               lineHeight: ".94",
-              letterSpacing: "-.06em",
+              letterSpacing: "-.02em",
             }}
           >
             A photographer.<br />
@@ -441,7 +434,7 @@ export function HomePage() {
                 fontWeight: 400,
                 fontSize: "clamp(53px,5vw,80px)",
                 lineHeight: ".89",
-                letterSpacing: "-.06em",
+                letterSpacing: "-.02em",
               }}
             >
               Your rate.<br />
@@ -493,7 +486,7 @@ export function HomePage() {
               fontWeight: 400,
               fontSize: "clamp(48px,5vw,76px)",
               lineHeight: ".9",
-              letterSpacing: "-.06em",
+              letterSpacing: "-.02em",
             }}
           >
             Jobs on<br />
@@ -574,7 +567,7 @@ export function HomePage() {
               fontWeight: 400,
               fontSize: "clamp(48px,5vw,75px)",
               lineHeight: ".88",
-              letterSpacing: "-.06em",
+              letterSpacing: "-.02em",
             }}
           >
             Photographer<br />
@@ -785,6 +778,43 @@ export function HomePage() {
             No checkout yet
           </div>
         </div>
+      </section>
+
+      <section
+        id="loans"
+        style={{ padding: "clamp(72px, 10vw, 125px) clamp(20px, 4vw, 48px)" }}
+        aria-labelledby="loans-title"
+      >
+        <div className="micro">Loans</div>
+        <h2
+          id="loans-title"
+          style={{
+            fontFamily: "var(--font-serif)",
+            fontWeight: 400,
+            fontSize: "clamp(48px, 5vw, 76px)",
+            lineHeight: 0.9,
+            letterSpacing: "-.02em",
+            marginTop: 16,
+            maxWidth: "12ch",
+          }}
+        >
+          Money for the work.
+        </h2>
+        <p style={{ marginTop: 20, maxWidth: "40ch", fontSize: 16, lineHeight: 1.6, color: "var(--color-soft)" }}>
+          Gear, a studio, a shoot you have to fund first, or a business, personal, wedding, or home loan. Filing one is not an approval.
+        </p>
+        <div style={{ marginTop: 36, display: "flex", flexWrap: "wrap", gap: "12px 28px" }}>
+          {LOANS.map((loan) => (
+            <Link key={loan.slug} href={`/loans/${loan.slug}`} className="meta" style={{ borderBottom: "1px solid var(--color-line)", paddingBottom: 6 }}>
+              {loan.name}
+            </Link>
+          ))}
+        </div>
+        <p style={{ marginTop: 28 }}>
+          <Link href="/loans" className="btn-dark">
+            See the loans
+          </Link>
+        </p>
       </section>
 
       <FAQ />

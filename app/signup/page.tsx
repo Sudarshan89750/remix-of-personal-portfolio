@@ -96,7 +96,7 @@ function SignupForm() {
             fontWeight: 400,
             fontSize: "clamp(42px,4.5vw,64px)",
             lineHeight: 0.9,
-            letterSpacing: "-.06em",
+            letterSpacing: "-.02em",
           }}
         >
           Join PhotoGigs.

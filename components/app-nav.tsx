@@ -6,6 +6,7 @@ import {
   SquaresFour,
   Briefcase,
   UsersThree,
+  Bank,
   Plus,
   Bell,
   GearSix,
@@ -24,12 +25,14 @@ const RAIL = [
   { href: "/dashboard", label: "Overview", Icon: SquaresFour },
   { href: "/work", label: "Work", Icon: Briefcase },
   { href: "/talent", label: "Talent", Icon: UsersThree },
+  { href: "/loans", label: "Loans", Icon: Bank },
 ] as const;
 
 const TABS = [
   { href: "/dashboard", label: "Overview" },
   { href: "/work", label: "Work" },
   { href: "/talent", label: "Talent" },
+  { href: "/loans", label: "Loans" },
   { href: "/profile", label: "Profile" },
 ] as const;
 
@@ -68,7 +71,7 @@ export function AppNav({ children }: { children: React.ReactNode }) {
   return (
     <div className="app-shell">
       <aside className="app-rail" aria-label="Primary">
-        <Link href="/dashboard" className="app-rail-logo" aria-label="PhotoGigs">
+        <Link href="/work" className="app-rail-logo" aria-label="PhotoGigs">
           P
         </Link>
 
@@ -106,6 +109,9 @@ export function AppNav({ children }: { children: React.ReactNode }) {
 
       <div className="app-stage">
         <header className="app-top">
+          <Link href="/work" className="app-top-logo" aria-label="PhotoGigs home">
+            P
+          </Link>
           <nav className="app-tabs" aria-label="Sections">
             {TABS.map(({ href, label }) => {
               const active = isActive(pathname, href);

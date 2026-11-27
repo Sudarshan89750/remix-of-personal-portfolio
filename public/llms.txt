@@ -26,6 +26,7 @@
 
 - [Home](https://www.photogigs.com/): public
 - [About](https://www.photogigs.com/about): public
+- [Contact](https://www.photogigs.com/contact): public. Email photogigsindia@gmail.com. Phone +91 93599 01709.
 - [For business](https://www.photogigs.com/business): public
 - [Upcoming](https://www.photogigs.com/upcoming): public. These features are not live.
 - [Create a talent account](https://www.photogigs.com/signup?type=talent): public form. Fields are first name, last name, email, and a password of 8 or more characters. Confirm the email before signing in.

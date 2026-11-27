@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { InviteTalent } from "@/components/invite-talent";
 import { JsonLd } from "@/components/json-ld";
 import { pageMetadata } from "@/lib/seo";
 import { createClient } from "@/lib/supabase/server";
@@ -81,6 +82,20 @@ export default async function TalentProfilePage({
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   const signedIn = !!auth.user;
+  const viewerId = auth.user?.id;
+  let viewerRole: string | null = null;
+  if (viewerId) {
+    const { data: me } = await supabase.from("profiles").select("role").eq("id", viewerId).maybeSingle();
+    viewerRole = me?.role ?? null;
+  }
+  const { data: reviewRows } = await supabase
+    .from("job_reviews")
+    .select("id, rating, body")
+    .eq("subject_id", profile.id)
+    .order("created_at", { ascending: false });
+  const reviews = (reviewRows ?? []) as { id: string; rating: number; body: string }[];
+  const average =
+    reviews.length > 0 ? reviews.reduce((sum, row) => sum + Number(row.rating), 0) / reviews.length : null;
 
   return (
     <div
@@ -150,6 +165,21 @@ export default async function TalentProfilePage({
                 ))}
               </ul>
             ) : null}
+            {average != null ? (
+              <p className="meta" style={{ marginTop: 16 }}>
+                {average.toFixed(1)} from {reviews.length} review{reviews.length === 1 ? "" : "s"}
+              </p>
+            ) : null}
+            {reviews.length > 0 ? (
+              <div style={{ marginTop: 20, display: "flex", flexDirection: "column", gap: 12 }}>
+                {reviews.map((review) => (
+                  <p key={review.id} style={{ fontSize: 15, lineHeight: 1.6 }}>
+                    <span className="micro">{review.rating} / 5</span>
+                    {review.body ? <span style={{ display: "block", marginTop: 4 }}>{review.body}</span> : null}
+                  </p>
+                ))}
+              </div>
+            ) : null}
           </section>
         </div>
 
@@ -164,6 +194,9 @@ export default async function TalentProfilePage({
           <Link href={signedIn ? "/work" : "/login"} className="meta" style={{ display: "block", marginTop: 16, textAlign: "center" }}>
             {signedIn ? "Browse open work" : "Sign in"}
           </Link>
+          {signedIn && viewerId && viewerId !== profile.id && (viewerRole === "business" || viewerRole === "admin") ? (
+            <InviteTalent talentId={profile.id} />
+          ) : null}
         </aside>
       </div>
     </div>

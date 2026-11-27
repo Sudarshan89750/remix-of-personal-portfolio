@@ -17,7 +17,7 @@ export function JoinModal() {
   useEffect(() => {
     const open = () => {
       if (user) {
-        router.push("/dashboard");
+        router.push("/work");
         return;
       }
       previouslyFocused.current = document.activeElement as HTMLElement | null;

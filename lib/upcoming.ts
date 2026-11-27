@@ -1,15 +1,11 @@
 export const UPCOMING = [
   {
     name: "Payments",
-    detail: "Pay talent for an assigned job inside PhotoGigs.",
+    detail: "The agreed price is on the job. The two of you pay each other. PhotoGigs does not take the payment.",
   },
   {
     name: "Subscription checkout",
     detail: "Upgrade from Free to Pro. Plans are listed today. Billing is not charged yet.",
-  },
-  {
-    name: "Chat",
-    detail: "Messages between the business and the talent on a job.",
   },
   {
     name: "Community",
@@ -18,10 +14,6 @@ export const UPCOMING = [
   {
     name: "Marketplace",
     detail: "Listings beyond a single job brief.",
-  },
-  {
-    name: "Photo upload",
-    detail: "A portrait on the profile. A job brief can already carry photos.",
   },
   {
     name: "Hire channels",

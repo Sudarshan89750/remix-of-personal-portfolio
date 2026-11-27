@@ -5,6 +5,9 @@ import { siteUrl } from "@/lib/seo";
 const PUBLIC_PATHS = [
   "/",
   "/about",
+  "/contact",
+  "/loans",
+  "/loans/",
   "/business",
   "/login",
   "/signup",

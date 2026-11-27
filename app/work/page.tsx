@@ -3,26 +3,26 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { jobsApi, proposalsApi } from "@/lib/api";
+import { jobsApi, proposalsApi, invitesApi } from "@/lib/api";
 import { jobExpired } from "@/lib/supabase-data";
 import type { Job, Proposal } from "@/lib/types";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { Spinner } from "@/components/ui";
 import { EmptyPlate, LedgerSkeleton, Ticket } from "@/components/ledger";
+import { JOB_CATEGORY_FILTERS } from "@/lib/categories";
 
-const CATEGORIES = ["All", "Creative", "Events", "Hospitality", "Retail", "Campaigns", "Operations"];
-
-type Tab = "open" | "posted" | "assigned" | "proposals";
+type Tab = "open" | "posted" | "assigned" | "proposals" | "invites";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "open", label: "Browse" },
   { id: "posted", label: "My posts" },
   { id: "assigned", label: "Assigned to me" },
   { id: "proposals", label: "My proposals" },
+  { id: "invites", label: "Invites" },
 ];
 
 function isTab(v: string | null): v is Tab {
-  return v === "open" || v === "posted" || v === "assigned" || v === "proposals";
+  return v === "open" || v === "posted" || v === "assigned" || v === "proposals" || v === "invites";
 }
 
 function money(n: number) {
@@ -80,6 +80,12 @@ function WorkBoard() {
           const data = await jobsApi.myAssigned();
           if (!cancelled) {
             setJobs(data.items ?? []);
+            setProposals([]);
+          }
+        } else if (tab === "invites") {
+          const data = await invitesApi.mine();
+          if (!cancelled) {
+            setJobs(data);
             setProposals([]);
           }
         } else {
@@ -153,7 +159,7 @@ function WorkBoard() {
             <option value="closed">Closed</option>
           </select>
           <select className="input-field" value={category} onChange={(e) => setCategory(e.target.value)} style={{ maxWidth: 200 }} aria-label="Filter by category">
-            {CATEGORIES.map((c) => (
+            {JOB_CATEGORY_FILTERS.map((c) => (
               <option key={c} value={c}>
                 {c}
               </option>
@@ -193,17 +199,25 @@ function WorkBoard() {
       ) : jobs.length === 0 ? (
         <EmptyPlate
           title={
-            tab === "posted" ? "No jobs posted yet." : tab === "assigned" ? "Nothing assigned yet." : "No jobs match."
+            tab === "posted"
+              ? "No jobs posted yet."
+              : tab === "assigned"
+                ? "Nothing assigned yet."
+                : tab === "invites"
+                  ? "No invites yet."
+                  : "No jobs match."
           }
           detail={
             tab === "posted"
               ? "Write the city, the date, and the budget."
               : tab === "assigned"
                 ? "Accepted work will land here."
-                : "Try another category, or post the brief yourself."
+                : tab === "invites"
+                  ? "A business can invite you from your profile."
+                  : "Try another category, or post the brief yourself."
           }
-          href={tab === "assigned" ? "/work" : "/work/new"}
-          action={tab === "assigned" ? "Browse open work" : "Post work"}
+          href={tab === "assigned" || tab === "invites" ? "/work" : "/work/new"}
+          action={tab === "assigned" || tab === "invites" ? "Browse open work" : "Post work"}
         />
       ) : (
         <div className="dash-board">

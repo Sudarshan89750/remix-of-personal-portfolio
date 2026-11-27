@@ -19,14 +19,24 @@ export function assertJobImage(file: { type: string; size: number }) {
   }
 }
 
+/** The declared type is client-supplied, so check the file's own first bytes too. */
+export async function assertImageBytes(file: Blob) {
+  const b = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const ascii = (from: number, to: number) => String.fromCharCode(...b.slice(from, to));
+  const jpeg = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  const png = b[0] === 0x89 && ascii(1, 4) === "PNG";
+  const webp = ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP";
+  if (!jpeg && !png && !webp) throw new Error("That file is not a JPEG, PNG, or WebP image.");
+}
+
 /** Signed upload. Wasabi stays in env for a later switch. The secret never reaches the browser. */
-export async function uploadJobImage(file: Blob, userId: string) {
+export async function uploadJobImage(file: Blob, userId: string, area: "jobs" | "avatars" = "jobs") {
   assertJobImage({ type: file.type, size: file.size });
   const cloud = requireEnv("CLOUDINARY_CLOUD_NAME");
   const apiKey = requireEnv("CLOUDINARY_API_KEY");
   const secret = requireEnv("CLOUDINARY_API_SECRET");
   const timestamp = Math.floor(Date.now() / 1000);
-  const folder = `photogigs/jobs/${userId}`;
+  const folder = `photogigs/${area}/${userId}`;
   const signature = createHash("sha1")
     .update(`folder=${folder}&timestamp=${timestamp}${secret}`)
     .digest("hex");

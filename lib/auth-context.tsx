@@ -141,20 +141,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signup = useCallback(
     async (firstName: string, lastName: string, email: string, password: string) => {
-      const supabase = createClient();
       const accountType = getMode() === "business" ? "business" : "talent";
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo:
-            typeof window !== "undefined" ? `${window.location.origin}/login` : undefined,
-          data: { first_name: firstName, last_name: lastName, account_type: accountType },
-        },
+      const redirectTo = typeof window !== "undefined" ? `${window.location.origin}/login` : undefined;
+      const mailed = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ firstName, lastName, email, password, accountType, redirectTo }),
       });
-      if (error) throw new ApiError(error.message, 400);
-      if (!data.session) {
-        throw new ApiError("Confirm your email, then sign in. We sent a link to that address.", 202);
+      if (mailed.status === 503) {
+        const supabase = createClient();
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: redirectTo,
+            data: { first_name: firstName, last_name: lastName, account_type: accountType },
+          },
+        });
+        if (error) throw new ApiError(error.message, 400);
+        if (!data.session) {
+          throw new ApiError("Confirm your email, then sign in. We sent a link to that address.", 202);
+        }
+      } else {
+        const payload = (await mailed.json().catch(() => null)) as { error?: string; confirm?: boolean } | null;
+        if (!mailed.ok) throw new ApiError(payload?.error || "Could not create the account.", mailed.status);
+        if (payload?.confirm) {
+          throw new ApiError("Confirm your email, then sign in. We sent a link to that address.", 202);
+        }
       }
       const me = await loadMeAfterSignup(accountType);
       if (me?.role === "business") setMode("business");

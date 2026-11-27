@@ -6,7 +6,7 @@ import { pageMetadata, webPageJsonLd } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Upcoming",
   description:
-    "What PhotoGigs ships next: payments, subscription checkout, chat, community, marketplace, photo upload, and hire channels. Jobs and proposals are live now.",
+    "What PhotoGigs ships next: subscription checkout, community, marketplace, and hire channels. Jobs, proposals, job notes, and profile photos are live now.",
   path: "/upcoming",
   keywords: ["PhotoGigs upcoming", "hire photographers India", "photography gigs India"],
 });

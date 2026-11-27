@@ -2,9 +2,9 @@
 
 @theme {
   /* ─── Typography ──────────────────────────────────────────────── */
-  --font-sans: "Satoshi", Arial, sans-serif;
-  --font-serif: "Zodiak", Georgia, serif;
-  --font-mono: "Space Mono", ui-monospace, monospace;
+  --font-sans: Aptos, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --font-serif: "Times New Roman", Times, "Liberation Serif", serif;
+  --font-mono: Aptos, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
 
   /* Cream paper, espresso text, one brass accent. */
   --color-paper: oklch(0.975 0.008 78);
@@ -90,7 +90,7 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-serif);
     color: var(--color-ink);
-    letter-spacing: -0.06em;
+    letter-spacing: -.02em;
     line-height: 0.9;
     font-weight: 400;
     text-wrap: balance;
@@ -637,7 +637,7 @@
     text-align: center;
     font-family: var(--font-serif);
     font-size: clamp(42px, 6vw, 84px);
-    letter-spacing: -0.06em;
+    letter-spacing: -.02em;
     line-height: 1;
     perspective: 600px;
   }
@@ -834,7 +834,7 @@
     font-family: var(--font-serif);
     font-size: clamp(50px,6vw,80px);
     line-height: .86;
-    letter-spacing: -.06em;
+    letter-spacing: -.02em;
     font-weight: 400;
   }
   .modal-title em { font-style: italic; }
@@ -1381,6 +1381,19 @@
     color: var(--color-ink);
     font-weight: 500;
     border-bottom-color: var(--color-ink);
+  }
+
+  .app-top-logo {
+    display: none;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    flex-shrink: 0;
+    background: var(--color-ink);
+    color: var(--color-paper-bright);
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1;
   }
 
   .app-top-right {
@@ -2082,6 +2095,9 @@
     .app-tabs {
       display: none;
     }
+    .app-top-logo {
+      display: grid;
+    }
     .app-demo-banner {
       display: none;
     }
@@ -2679,6 +2695,37 @@
   }
 }
 
+/* Bid bar: sticks to the bottom of the page while a brief is written or read. */
+.bid-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  margin-top: 40px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--color-line);
+  background: var(--color-paper-bright);
+}
+.bid-bar .micro {
+  display: block;
+}
+.bid-amount {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 720px) {
+  .bid-bar {
+    bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+}
+
 /* Upcoming plate: photo beside the list, stacked on a phone. */
 .upcoming-plate {
   display: grid;
@@ -2967,8 +3014,131 @@
     .scroll-fade-y { animation: none; mask-image: none; }
   }
 
+.loan-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: baseline;
+  padding: 28px 0;
+  border-top: 1px solid var(--color-line);
+  color: inherit;
+  text-decoration: none;
+}
+.loan-row .loan-range { text-align: right; }
+@media (max-width: 700px) {
+  .loan-row { grid-template-columns: 36px minmax(0, 1fr); }
+  .loan-row .loan-range { grid-column: 2; text-align: left; margin-top: 8px; }
+}
+
 /* ─── Print Styles ──────────────────────────────────────────────── */
 @media print {
   body::after { display: none; }
   .cursor { display: none !important; }
+}
+/* ─── In-app polish (unslop, polish mode) ─────────────────────────
+   Direction. Product: a job board where a business posts a brief and a photographer sends a price.
+   Character: plain, ledger-like, exact. World: paper, a contact sheet, the desk in a studio.
+   Moments: the lead figure on the overview, and the job photos and people on each brief.
+   Signature: the status ticket stamp. Everything else stays quiet. */
+.app-shell :is(.micro, .micro-sm, .meta, .meta-xs, .badge, .figure span, .dash-chip, .dash-pill, .ticket, .ledger-tab, .dash-viewall, .dash-tip span, .app-import) {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: 12px;
+}
+.app-shell :is(.btn-dark, .btn-join) {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 20px;
+  border-radius: 8px;
+}
+.app-shell .input-field {
+  border-radius: 8px;
+}
+.app-shell .card-shell {
+  border-radius: 12px;
+}
+.app-shell :is(.dash-chip, .dash-pill, .ticket) {
+  border-radius: 6px;
+}
+.app-shell .dash-upgrade {
+  border-radius: 8px;
+}
+.app-shell .app-tab {
+  font-size: 13px;
+  padding: 8px 12px;
+}
+.app-shell .app-mode-btn {
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  padding: 8px 12px;
+}
+.app-shell .app-avatar {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.app-shell .app-search kbd {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.app-shell .dash-greet {
+  font-size: 14px;
+}
+.app-shell .dash-setup-row {
+  font-size: 14px;
+}
+.app-shell .dash-list-row .amt,
+.app-shell .dash-list-row .pct,
+.app-shell .figure strong,
+.app-shell .bid-amount {
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .figure strong {
+  font-size: 32px;
+  letter-spacing: 0;
+}
+.app-shell .figure-lead strong {
+  font-size: clamp(56px, 6vw, 72px);
+  letter-spacing: -0.02em;
+}
+.app-shell .dash-title {
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.app-shell .dash-list-row .name {
+  font-size: 20px;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+.app-shell .dash-setup-hero p,
+.app-shell .empty-plate-title {
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.app-shell .dash-head { margin-bottom: 16px; }
+.app-shell .figure-row { gap: 24px 40px; padding: 8px 0 24px; }
+.app-shell .dash-panel-head { margin-bottom: 16px; }
+.app-shell .dash-list-row { padding: 16px 0; }
+.app-shell .dash-list .dash-panel-head { padding: 0 0 12px; }
+.app-shell .ledger-tabs { margin-bottom: 16px; }
+.app-shell .ledger-tab { padding: 0 16px; }
+.app-shell .empty-plate { padding: 32px 16px 24px; }
+.app-shell .app-rail { padding: 16px 0; }
+.app-shell .app-rail-nav { gap: 4px; }
+.app-shell .app-rail-logo { margin-bottom: 24px; }
+.app-shell .app-main .hour-page { padding: 16px 20px 40px !important; }
+.app-shell .dash-chart { background: none; }
+.app-shell .dash-bar { border-radius: 4px 4px 0 0; }
+.app-shell .dash-bar-col:hover .dash-bar { transform: none; }
+.app-shell .app-tab:focus-visible,
+.app-shell .ledger-tab:focus-visible,
+.app-shell .dash-list-row:focus-visible,
+.app-shell .btn-dark:focus-visible,
+.app-shell .btn-join:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+@media (max-width: 720px) {
+  .app-shell .figure-lead strong { font-size: 48px; }
 }

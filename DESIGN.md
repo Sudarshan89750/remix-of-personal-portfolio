@@ -16,10 +16,10 @@ OKLCH, cream + espresso + one committed accent (brass). Ink scale is inverted by
 
 ## Typography
 
-- Display: Zodiak 400, sentence case, tight tracking. Sentient 500 is the face in the original spec. It is not in the repo, so Zodiak stands in until those files are added. The italic is the accent for a closing phrase, used deliberately.
-- Body: Satoshi 400/500, 16px min, line-height 1.6, measure 65ch.
-- Metadata: Space Mono 400/700, uppercase, tracking +0.18 to +0.22em, 10 to 12px. Frame indices, plate numbers, exposure notes.
-- Never two similar sans; the serif/mono pairing carries the editorial voice.
+- Display: Times New Roman 400, sentence case, light negative tracking (-0.02em at display sizes). Set by the owner.
+- Body: Aptos 400/500, falling back to Segoe UI, system-ui, and Arial where Aptos is not installed. 16px min, line-height 1.6, measure 65ch.
+- Metadata: the body face, uppercase, tracking +0.18 to +0.22em, 10 to 12px. Frame indices, plate numbers, exposure notes.
+- Two families only: Times New Roman for display, Aptos for everything else. No third face.
 
 ## Components
 

@@ -77,8 +77,6 @@ export default function DashboardPage() {
     );
   }
 
-  const hour = new Date().getHours();
-  const greet = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const pendingProposals = proposals.filter((p) => p.status === "pending").length;
   const isBusiness = user.role === "business";
   const figures = isBusiness
@@ -98,12 +96,45 @@ export default function DashboardPage() {
   return (
     <div className={`app-page dash${ready ? " dash-ready" : ""}`}>
       <div className="dash-head dash-reveal" style={{ ["--d" as string]: "0ms" }}>
-        <div>
-          <div className="micro">{isBusiness ? "Business" : user.role === "admin" ? "Admin" : "Talent"}</div>
-          <h1 className="dash-title">{user.first_name || "Your desk"}</h1>
-          <p className="dash-greet">
-            {greet}. {isBusiness ? "Your briefs sit with the open board." : "Open work, and the proposals you have sent."}
-          </p>
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 20 }}>
+          <Link
+            href="/profile"
+            aria-label="Edit your profile"
+            style={{
+              width: 72,
+              height: 72,
+              flexShrink: 0,
+              display: "grid",
+              placeItems: "center",
+              border: "1px solid var(--color-line)",
+              background: "var(--color-paper2)",
+              overflow: "hidden",
+              fontFamily: "var(--font-serif)",
+              fontSize: 24,
+            }}
+          >
+            {user.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={user.avatar_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            ) : (
+              <span>{`${user.first_name?.[0] ?? ""}${user.last_name?.[0] ?? ""}`.toUpperCase() || "PG"}</span>
+            )}
+          </Link>
+          <div>
+            <div className="micro">{isBusiness ? "Business" : user.role === "admin" ? "Admin" : "Talent"}</div>
+            <h1 className="dash-title">Overview</h1>
+            <p className="dash-greet">
+              {`${user.first_name ?? ""} ${user.last_name ?? ""}`.trim() || "Your account"}
+              {user.city ? ` · ${user.city}` : ""}
+            </p>
+            {user.bio ? (
+              <p style={{ marginTop: 12, maxWidth: "52ch", fontSize: 15, lineHeight: 1.6, color: "var(--color-soft)" }}>{user.bio}</p>
+            ) : (
+              <Link href="/profile" className="meta" style={{ display: "inline-block", marginTop: 12, borderBottom: "1px solid var(--color-line)" }}>
+                Add a photo and a short bio
+              </Link>
+            )}
+          </div>
         </div>
         <div className="dash-head-actions">
           {user.role === "admin" ? (

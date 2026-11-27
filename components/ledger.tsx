@@ -60,7 +60,7 @@ export function EmptyPlate({
 }) {
   return (
     <div className="empty-plate">
-      <p className="empty-plate-title">{title}</p>
+      <p className="empty-plate-title">{title.replace(/\.$/, "")}</p>
       <p className="empty-plate-detail">{detail}</p>
       {href && action ? (
         <Link href={href} className="btn-join">

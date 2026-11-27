@@ -7,16 +7,16 @@ import { jobsApi, ApiError } from "@/lib/api";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { Spinner } from "@/components/ui";
 import { DigitField } from "@/components/digit-field";
+import { JOB_CATEGORIES } from "@/lib/categories";
+import { BidBar } from "@/components/bid-bar";
 import { signalSuccess } from "@/lib/signal";
-
-const CATEGORIES = ["Creative", "Events", "Hospitality", "Retail", "Campaigns", "Operations"];
 
 export default function NewWorkPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useRequireAuth();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("Creative");
+  const [category, setCategory] = useState<string>(JOB_CATEGORIES[0]);
   const [budget, setBudget] = useState("");
   const [city, setCity] = useState("");
   const [eventDate, setEventDate] = useState("");
@@ -96,7 +96,7 @@ export default function NewWorkPage() {
         Published jobs are visible to talent immediately.
       </p>
 
-      <form onSubmit={onSubmit} style={{ marginTop: 36, display: "flex", flexDirection: "column", gap: 20 }}>
+      <form id="new-job" onSubmit={onSubmit} style={{ marginTop: 36, display: "flex", flexDirection: "column", gap: 20 }}>
         <label>
           <span className="meta">Title</span>
           <input
@@ -130,7 +130,7 @@ export default function NewWorkPage() {
               value={category}
               onChange={(e) => setCategory(e.target.value)}
             >
-              {CATEGORIES.map((c) => (
+              {JOB_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
@@ -196,10 +196,12 @@ export default function NewWorkPage() {
           />
         </label>
         {error ? <p style={{ color: "var(--color-destructive)", fontSize: 14 }}>{error}</p> : null}
-        <button type="submit" className="btn-dark" disabled={busy} style={{ alignSelf: "flex-start", opacity: busy ? 0.7 : 1 }}>
+      </form>
+      <BidBar label="Budget" amount={Number(budget) > 0 ? Number(budget) : null}>
+        <button type="submit" form="new-job" className="btn-dark" disabled={busy} style={{ opacity: busy ? 0.7 : 1 }}>
           {busy ? "Publishing…" : "Publish"}
         </button>
-      </form>
+      </BidBar>
     </div>
   );
 }

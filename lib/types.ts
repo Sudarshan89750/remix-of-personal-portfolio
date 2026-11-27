@@ -167,8 +167,9 @@ export const SOCIAL_FIELDS: { key: keyof Socials; label: string; placeholder: st
 export function socialUrl(name: string, value: string, displayName?: string): string {
   if (!value) return "#";
   const trimmed = value.trim();
-  // Block javascript:/data: URL XSS in profile social links
-  if (/^\s*(javascript|data|vbscript):/i.test(trimmed)) return "#";
+  // Browsers drop tabs and newlines inside a scheme ("java\tscript:"), so test with them removed.
+  const scheme = trimmed.replace(/[\u0000-\u0020]/g, "").match(/^([a-z][a-z0-9+.-]*):/i)?.[1]?.toLowerCase();
+  if (scheme && !["http", "https", "mailto"].includes(scheme)) return "#";
   if (name === "whatsapp") {
     const digits = trimmed.replace(/[^0-9]/g, "");
     const text = `Hi ${(displayName ?? "").trim() || "there"}, found you on PhotoGigs.`;
@@ -190,6 +191,24 @@ export function initials(p: Pick<PublicProfile, "first_name" | "last_name">): st
 export function fullName(p: Pick<PublicProfile, "first_name" | "last_name">): string {
   return `${p.first_name ?? ""} ${p.last_name ?? ""}`.trim();
 }
+
+export type JobMessage = {
+  id: string;
+  jobId: string;
+  senderId: string;
+  body: string;
+  createdAt: string;
+};
+
+export type JobReview = {
+  id: string;
+  jobId: string;
+  authorId: string;
+  subjectId: string;
+  rating: number;
+  body: string;
+  createdAt: string;
+};
 
 export function unwrapList<T>(data: unknown): ListResult<T> {
   if (Array.isArray(data)) {

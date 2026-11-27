@@ -48,6 +48,7 @@ export default function ProfilePage() {
   const [hydrated, setHydrated] = useState(false);
   const [step, setStep] = useState(1);
   const [busy, setBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
@@ -109,7 +110,7 @@ export default function ProfilePage() {
     return (
       <div className="hour-page" style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "80px 48px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", color: "var(--color-soft)" }}>
-          <Spinner /> Loading your profile.
+          <Spinner /> Loading your profile
         </div>
       </div>
     );
@@ -136,6 +137,27 @@ export default function ProfilePage() {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setError("Could not copy link. Copy it from the address bar.");
+    }
+  }
+
+  async function onPhoto(file: File | undefined) {
+    if (!file) return;
+    setError("");
+    setPhotoBusy(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      body.append("kind", "avatar");
+      const res = await fetch("/api/media/upload", { method: "POST", body });
+      const json = (await res.json()) as { url?: string; error?: string };
+      if (!res.ok || !json.url) throw new Error(json.error || "Could not store the photo.");
+      await usersApi.updateProfile({ avatarUrl: json.url });
+      set("avatarUrl", json.url);
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not store the photo.");
+    } finally {
+      setPhotoBusy(false);
     }
   }
 
@@ -195,15 +217,15 @@ export default function ProfilePage() {
     <div className="hour-page" style={{ minHeight: "100vh", padding: "80px 48px 120px" }}>
       <div style={{ maxWidth: "720px", margin: "0 auto" }}>
         <div className="micro" style={{ marginBottom: "30px" }}>Profile / N° 001</div>
-        <h1 style={{ fontFamily: "var(--font-serif)", fontWeight: 400, fontSize: "clamp(48px,5vw,76px)", lineHeight: ".9", letterSpacing: "-.06em" }}>
-          Make it findable.
+        <h1 style={{ fontFamily: "var(--font-serif)", fontWeight: 400, fontSize: "clamp(48px,5vw,76px)", lineHeight: ".9", letterSpacing: "-.02em" }}>
+          Your profile
         </h1>
         <p className="meta" style={{ marginTop: "24px", fontSize: "13px", lineHeight: "1.7", maxWidth: "400px", color: "var(--color-soft)" }}>
           City, skills, and a short bio are what the public profile shows. Hire channels are upcoming and are not saved yet.
         </p>
 
         <div style={{ marginTop: "40px", paddingTop: "30px", borderTop: "1px solid var(--color-line)" }}>
-          <p className="meta" style={{ fontSize: "10px", color: "var(--color-soft)" }}>
+          <p className="meta" style={{ fontSize: "12px", color: "var(--color-soft)" }}>
             {completion.pct >= 100
               ? "Profile 100%. Ready to share."
               : completion.nextMissing
@@ -222,7 +244,7 @@ export default function ProfilePage() {
               aria-hidden="true"
             />
           </div>
-          <p className="meta" style={{ marginTop: "16px", fontSize: "10px", color: "var(--color-soft)" }}>
+          <p className="meta" style={{ marginTop: "16px", fontSize: "12px", color: "var(--color-soft)" }}>
             Step {step} / 3.{" "}
             {steps.map((s, i) => (
               <span key={s} style={{ color: i + 1 === step ? "var(--color-ink)" : "var(--color-soft)" }}>
@@ -237,16 +259,52 @@ export default function ProfilePage() {
       <form onSubmit={onSave} style={{ maxWidth: "720px", margin: "40px auto 0", display: "flex", flexDirection: "column", gap: "32px" }}>
         {error && <FieldError>{error}</FieldError>}
         {saved && (
-          <div role="status" style={{ padding: "16px 20px", border: "1px solid rgba(76,175,80,.3)", background: "rgba(76,175,80,.1)", borderRadius: "3px", fontSize: "14px", color: "#2e7d32" }}>
-            Live. Share your link to get hired.
+          <div role="status" style={{ padding: "16px 20px", border: "1px solid rgba(76,175,80,.3)", background: "rgba(76,175,80,.1)", borderRadius: "8px", fontSize: "14px", color: "#2e7d32" }}>
+            Live. Share your link to get hired
           </div>
         )}
 
         {step === 1 && (
-          <section className="card-shell" style={{ padding: "32px", borderRadius: "3px" }}>
+          <section className="card-shell" style={{ padding: "32px", borderRadius: "8px" }}>
             <div style={{ marginBottom: "24px", display: "flex", alignItems: "center", gap: "12px" }}>
               <User size={20} style={{ color: "var(--color-ink)" }} weight="duotone" />
-              <h2 style={{ fontFamily: "var(--font-serif)", fontWeight: 400, fontSize: "24px", letterSpacing: "-.03em" }}>Basics.</h2>
+              <h2 style={{ fontFamily: "var(--font-serif)", fontWeight: 400, fontSize: "24px", letterSpacing: "-.01em" }}>Basics</h2>
+            </div>
+            <div style={{ marginBottom: "32px", display: "flex", alignItems: "center", gap: "20px" }}>
+              <div
+                style={{
+                  width: 88,
+                  height: 88,
+                  flexShrink: 0,
+                  display: "grid",
+                  placeItems: "center",
+                  border: "1px solid var(--color-line)",
+                  background: "var(--color-paper)",
+                  overflow: "hidden",
+                }}
+              >
+                {form.avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={form.avatarUrl} alt="Your profile photo" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                ) : (
+                  <span style={{ fontFamily: "var(--font-serif)", fontSize: 28 }}>
+                    {`${form.firstName[0] ?? ""}${form.lastName[0] ?? ""}`.toUpperCase() || "PG"}
+                  </span>
+                )}
+              </div>
+              <div>
+                <label className="btn-dark" style={{ display: "inline-block", cursor: photoBusy ? "wait" : "pointer", opacity: photoBusy ? 0.7 : 1 }}>
+                  {photoBusy ? "Uploading" : form.avatarUrl ? "Change photo" : "Add a photo"}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={photoBusy}
+                    onChange={(e) => void onPhoto(e.target.files?.[0])}
+                    style={{ display: "none" }}
+                  />
+                </label>
+                <p className="meta" style={{ marginTop: 8, fontSize: 12 }}>JPEG, PNG, or WebP, under 8 MB.</p>
+              </div>
             </div>
             <div style={{ display: "grid", gap: "20px", gridTemplateColumns: "1fr 1fr" }}>
               <Input label="First name" value={form.firstName} onChange={(e) => set("firstName", e.target.value)} required placeholder="Ananya" />
@@ -260,7 +318,7 @@ export default function ProfilePage() {
               </div>
             </div>
             <div style={{ marginTop: "32px" }}>
-              <span className="meta" style={{ display: "block", marginBottom: "12px", fontSize: "10px", color: "var(--color-soft)" }}>Availability.</span>
+              <span className="meta" style={{ display: "block", marginBottom: "12px", fontSize: "12px", color: "var(--color-soft)" }}>Availability</span>
               <div style={{ display: "flex", gap: "12px" }}>
                 {(["Available", "Booked"] as const).map((opt) => (
                   <button
@@ -271,14 +329,14 @@ export default function ProfilePage() {
                     style={{
                       height: "44px",
                       minHeight: "44px",
-                      borderRadius: "3px",
+                      borderRadius: "8px",
                       border: form.availabilityStatus === opt ? "1px solid var(--color-ink)" : "1px solid var(--color-line)",
                       padding: "0 20px",
                       fontFamily: "var(--font-sans)",
-                      fontSize: "11px",
-                      fontWeight: 700,
-                      letterSpacing: "0.18em",
-                      textTransform: "uppercase",
+                      fontSize: "13px",
+                      fontWeight: 500,
+                      letterSpacing: "0.01em",
+                      
                       background: form.availabilityStatus === opt ? "rgba(20,20,19,.05)" : "transparent",
                       color: form.availabilityStatus === opt ? "var(--color-ink)" : "var(--color-soft)",
                       transition: "all .2s ease",
@@ -290,7 +348,7 @@ export default function ProfilePage() {
               </div>
             </div>
             <label style={{ marginTop: "32px", display: "block" }}>
-              <span className="meta" style={{ display: "block", marginBottom: "12px", fontSize: "10px", color: "var(--color-soft)" }}>About you.</span>
+              <span className="meta" style={{ display: "block", marginBottom: "12px", fontSize: "12px", color: "var(--color-soft)" }}>About you</span>
               <textarea
                 value={form.bio}
                 onChange={(e) => set("bio", e.target.value)}
@@ -299,7 +357,7 @@ export default function ProfilePage() {
                 placeholder="Wedding and lifestyle photographer from Mumbai."
                 style={{
                   width: "100%",
-                  borderRadius: "3px",
+                  borderRadius: "8px",
                   border: "1px solid var(--color-line)",
                   background: "var(--color-paper)",
                   padding: "14px 16px",
@@ -316,10 +374,10 @@ export default function ProfilePage() {
         )}
 
         {step === 2 && (
-          <section className="card-shell" style={{ padding: "32px", borderRadius: "3px" }}>
+          <section className="card-shell" style={{ padding: "32px", borderRadius: "8px" }}>
             <div style={{ marginBottom: "12px", display: "flex", alignItems: "center", gap: "12px" }}>
               <LinkSimple size={20} style={{ color: "var(--color-ink)" }} weight="duotone" />
-              <h2 style={{ fontFamily: "var(--font-serif)", fontWeight: 400, fontSize: "24px", letterSpacing: "-.03em" }}>Channels.</h2>
+              <h2 style={{ fontFamily: "var(--font-serif)", fontWeight: 400, fontSize: "24px", letterSpacing: "-.01em" }}>Channels</h2>
             </div>
             <p style={{ marginBottom: "24px", fontSize: "13px", lineHeight: "1.6", color: "var(--color-soft)" }}>
               Upcoming. These links are not saved on the profile yet.
@@ -336,8 +394,8 @@ export default function ProfilePage() {
                 </div>
               ))}
             </div>
-            <div style={{ marginTop: "24px", padding: "20px", border: "1px solid var(--color-line)", borderRadius: "3px", background: "var(--color-paper)" }}>
-              <p className="meta" style={{ fontSize: "10px", color: "var(--color-soft)" }}>Hire preview.</p>
+            <div style={{ marginTop: "24px", padding: "20px", border: "1px solid var(--color-line)", borderRadius: "8px", background: "var(--color-paper)" }}>
+              <p className="meta" style={{ fontSize: "12px", color: "var(--color-soft)" }}>Hire preview</p>
               {hirePreview ? (
                 <div style={{ marginTop: "16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px" }}>
                   <span style={{ fontSize: "14px", color: "var(--color-ink)" }}>
@@ -348,10 +406,8 @@ export default function ProfilePage() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn-dark"
-                    style={{ padding: "12px 20px", fontSize: "10px" }}
-                  >
-                    Hire.
-                  </a>
+                    style={{ padding: "12px 20px", fontSize: "12px" }}
+                  >Hire</a>
                 </div>
               ) : (
                 <p style={{ marginTop: "16px", fontSize: "13px", color: "var(--color-soft)" }}>Add one channel to preview Hire.</p>
@@ -361,19 +417,13 @@ export default function ProfilePage() {
         )}
 
         {step === 3 && (
-          <section className="card-shell" style={{ padding: "32px", borderRadius: "3px" }}>
+          <section className="card-shell" style={{ padding: "32px", borderRadius: "8px" }}>
             <div style={{ marginBottom: "24px", display: "flex", alignItems: "center", gap: "12px" }}>
               <Camera size={20} style={{ color: "var(--color-ink)" }} weight="duotone" />
-              <h2 style={{ fontFamily: "var(--font-serif)", fontWeight: 400, fontSize: "24px", letterSpacing: "-.03em" }}>Proof.</h2>
+              <h2 style={{ fontFamily: "var(--font-serif)", fontWeight: 400, fontSize: "24px", letterSpacing: "-.01em" }}>Proof</h2>
             </div>
-            <Input
-              label="Photo URL"
-              value={form.avatarUrl}
-              onChange={(e) => set("avatarUrl", e.target.value)}
-              placeholder="https:// portrait or recent shoot."
-            />
-            <div style={{ marginTop: "32px" }}>
-              <span className="meta" style={{ display: "block", marginBottom: "12px", fontSize: "10px", color: "var(--color-soft)" }}>Skills.</span>
+            <div>
+              <span className="meta" style={{ display: "block", marginBottom: "12px", fontSize: "12px", color: "var(--color-soft)" }}>Skills</span>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
                 {PRESET_SKILLS.map((skill) => {
                   const active = skillList.some((s) => s.toLowerCase() === skill.toLowerCase());
@@ -385,14 +435,14 @@ export default function ProfilePage() {
                       aria-pressed={active}
                       style={{
                         minHeight: "44px",
-                        borderRadius: "3px",
+                        borderRadius: "8px",
                         border: active ? "1px solid var(--color-ink)" : "1px solid var(--color-line)",
                         padding: "8px 16px",
                         fontFamily: "var(--font-sans)",
-                        fontSize: "11px",
-                        fontWeight: 700,
-                        letterSpacing: "0.16em",
-                        textTransform: "uppercase",
+                        fontSize: "13px",
+                        fontWeight: 500,
+                        letterSpacing: "0.01em",
+                        
                         background: active ? "rgba(20,20,19,.05)" : "transparent",
                         color: active ? "var(--color-ink)" : "var(--color-soft)",
                         transition: "all .2s ease",
@@ -404,7 +454,7 @@ export default function ProfilePage() {
                 })}
               </div>
               <label style={{ marginTop: "24px", display: "block" }}>
-                <span className="meta" style={{ display: "block", marginBottom: "12px", fontSize: "10px", color: "var(--color-soft)" }}>Custom skills, comma separated.</span>
+                <span className="meta" style={{ display: "block", marginBottom: "12px", fontSize: "12px", color: "var(--color-soft)" }}>Custom skills, comma separated</span>
                 <input
                   value={form.skills}
                   onChange={(e) => set("skills", e.target.value)}
@@ -412,7 +462,7 @@ export default function ProfilePage() {
                   style={{
                     height: "44px",
                     width: "100%",
-                    borderRadius: "3px",
+                    borderRadius: "8px",
                     border: "1px solid var(--color-line)",
                     background: "var(--color-paper)",
                     padding: "0 16px",
@@ -425,7 +475,7 @@ export default function ProfilePage() {
               </label>
             </div>
             <label style={{ marginTop: "32px", display: "block" }}>
-              <span className="meta" style={{ display: "block", marginBottom: "12px", fontSize: "10px", color: "var(--color-soft)" }}>Portfolio URLs, one per line.</span>
+              <span className="meta" style={{ display: "block", marginBottom: "12px", fontSize: "12px", color: "var(--color-soft)" }}>Portfolio URLs, one per line</span>
               <textarea
                 value={form.portfolioUrls}
                 onChange={(e) => set("portfolioUrls", e.target.value)}
@@ -433,7 +483,7 @@ export default function ProfilePage() {
                 placeholder="https:// portfolio one.\nhttps:// portfolio two."
                 style={{
                   width: "100%",
-                  borderRadius: "3px",
+                  borderRadius: "8px",
                   border: "1px solid var(--color-line)",
                   background: "var(--color-paper)",
                   padding: "14px 16px",
@@ -461,32 +511,32 @@ export default function ProfilePage() {
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px" }}>
           {step > 1 && (
             <Button type="button" variant="secondary" size="lg" onClick={() => setStep((s) => s - 1)}>
-              Back.
+              Back
             </Button>
           )}
           {step < 3 ? (
             <Button type="button" size="lg" onClick={() => { setError(""); setStep((s) => s + 1); }}>
-              Continue.
+              Continue
             </Button>
           ) : (
             <Button type="submit" variant="join" size="lg" disabled={busy}>
-              {busy ? <Spinner /> : <><Check size={16} weight="bold" /> Save profile.</>}
+              {busy ? <Spinner /> : <><Check size={16} weight="bold" /> Save profile</>}
             </Button>
           )}
           {saved && (
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "14px", color: "#2e7d32" }}>Saved.</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px", fontSize: "14px", color: "#2e7d32" }}>Saved</span>
           )}
         </div>
 
         {saved && (
-          <div className="card-shell" style={{ marginTop: "32px", padding: "24px", borderRadius: "3px" }}>
-            <p style={{ fontSize: "14px", color: "var(--color-ink)" }}>Live. Share your link to get hired.</p>
+          <div className="card-shell" style={{ marginTop: "32px", padding: "24px", borderRadius: "8px" }}>
+            <p style={{ fontSize: "14px", color: "var(--color-ink)" }}>Live. Share your link to get hired</p>
             <div style={{ marginTop: "20px", display: "flex", flexWrap: "wrap", gap: "12px" }}>
               <Button type="button" variant="secondary" size="md" onClick={() => void copyLink()}>
-                {copied ? <><Check size={14} /> Copied.</> : <><Copy size={14} /> Copy profile link.</>}
+                {copied ? <><Check size={14} /> Copied</> : <><Copy size={14} /> Copy profile link</>}
               </Button>
               <Button type="button" size="md" href={`/talent/${user.id}`}>
-                View public profile.
+                View public profile
               </Button>
             </div>
           </div>

@@ -14,13 +14,18 @@ const ITEMS = [
       "The public site is open. The directory list opens after you sign in. A link to one profile still loads without an account.",
   },
   {
-    question: "Are chat and payments live?",
+    question: "How is the job paid?",
     answer:
-      "No. Chat, checkout, and saved hire links are listed on the upcoming page. Nothing is charged on this site.",
+      "Notes on a job are live, so you can arrange the shoot. You pay each other the agreed price. Nothing is charged on this site.",
   },
   {
     question: "What belongs in the brief?",
     answer: "The shoot, the city, the date, and the budget. A clear brief is what a photographer prices.",
+  },
+  {
+    question: "Can I apply for a loan?",
+    answer:
+      "Yes. Gear, studio, assignment float, business, personal, wedding, and home requests are on the loans page. Filing one does not approve it or move any money.",
   },
 ] as const;
 

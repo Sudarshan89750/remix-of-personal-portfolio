@@ -17,6 +17,7 @@ const APP_PREFIXES = [
   "/subscription",
   "/admin",
   "/profile",
+  "/loans",
 ];
 
 export function Shell({ children }: { children: ReactNode }) {

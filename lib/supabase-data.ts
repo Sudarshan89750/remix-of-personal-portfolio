@@ -1,8 +1,11 @@
 "use client";
 
 import { createClient } from "@/lib/supabase/client";
+import { loanBySlug, loanRequestError, type LoanSlug } from "@/lib/loans";
 import type {
   Job,
+  JobMessage,
+  JobReview,
   ListResult,
   Me,
   MembershipPlan,
@@ -499,4 +502,188 @@ export async function sbMembershipPlans(): Promise<MembershipPlan[]> {
       isPopular: Boolean(row.is_popular),
     };
   });
+}
+
+export type LoanApplication = {
+  id: string;
+  product: LoanSlug;
+  amount: number;
+  tenureMonths: number;
+  city: string;
+  purpose: string;
+  status: "submitted";
+  createdAt: string;
+};
+
+export async function sbMyLoans(): Promise<LoanApplication[]> {
+  const supabase = createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return [];
+  const { data, error } = await supabase
+    .from("loan_applications")
+    .select("id, product, amount, tenure_months, city, purpose, status, created_at")
+    .eq("applicant_id", auth.user.id)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row) => ({
+    id: String(row.id),
+    product: String(row.product) as LoanSlug,
+    amount: Number(row.amount),
+    tenureMonths: Number(row.tenure_months),
+    city: String(row.city),
+    purpose: String(row.purpose),
+    status: "submitted",
+    createdAt: String(row.created_at),
+  }));
+}
+
+export async function sbCreateLoanApplication(body: {
+  product: LoanSlug;
+  amount: number;
+  tenureMonths: number;
+  city: string;
+  purpose: string;
+}): Promise<void> {
+  const product = loanBySlug(body.product);
+  if (!product) throw new Error("That loan is not on the list.");
+  const problem = loanRequestError(product, body);
+  if (problem) throw new Error(problem);
+  const supabase = createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) throw new Error("Not signed in");
+  const { error } = await supabase.from("loan_applications").insert({
+    applicant_id: auth.user.id,
+    product: body.product,
+    amount: body.amount,
+    tenure_months: body.tenureMonths,
+    city: body.city.trim(),
+    purpose: body.purpose.trim(),
+    status: "submitted",
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function sbListJobMessages(jobId: string): Promise<JobMessage[]> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("job_messages")
+    .select("id, job_id, sender_id, body, created_at")
+    .eq("job_id", jobId)
+    .order("created_at", { ascending: true });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row) => ({
+    id: String(row.id),
+    jobId: String(row.job_id),
+    senderId: String(row.sender_id),
+    body: String(row.body),
+    createdAt: String(row.created_at),
+  }));
+}
+
+export async function sbSendJobMessage(jobId: string, body: string): Promise<void> {
+  const text = body.trim();
+  if (text.length < 1 || text.length > 2000) throw new Error("Write a short note.");
+  const supabase = createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) throw new Error("Not signed in");
+  const { error } = await supabase.from("job_messages").insert({
+    job_id: jobId,
+    sender_id: auth.user.id,
+    body: text,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function sbInviteTalent(jobId: string, talentId: string): Promise<void> {
+  const supabase = createClient();
+  const { error } = await supabase.from("job_invites").insert({ job_id: jobId, talent_id: talentId });
+  if (error) {
+    if (error.code === "23505") throw new Error("Already invited to that brief.");
+    throw new Error(error.message);
+  }
+}
+
+export async function sbMyInvites(): Promise<Job[]> {
+  const supabase = createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return [];
+  const { data, error } = await supabase
+    .from("job_invites")
+    .select("job_id")
+    .eq("talent_id", auth.user.id)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  const ids = (data ?? []).map((row) => String(row.job_id));
+  if (ids.length === 0) return [];
+  const { data: jobs, error: jobError } = await supabase.from("jobs").select("*").in("id", ids);
+  if (jobError) throw new Error(jobError.message);
+  const byId = new Map((jobs ?? []).map((row) => [String((row as { id: string }).id), mapJob(row as Record<string, unknown>)]));
+  return ids.flatMap((id) => {
+    const job = byId.get(id);
+    return job ? [job] : [];
+  });
+}
+
+export async function sbListReviews(subjectId: string): Promise<JobReview[]> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("job_reviews")
+    .select("id, job_id, author_id, subject_id, rating, body, created_at")
+    .eq("subject_id", subjectId)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(mapReview);
+}
+
+export async function sbMyReview(jobId: string): Promise<JobReview | null> {
+  const supabase = createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return null;
+  const { data, error } = await supabase
+    .from("job_reviews")
+    .select("id, job_id, author_id, subject_id, rating, body, created_at")
+    .eq("job_id", jobId)
+    .eq("author_id", auth.user.id)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data ? mapReview(data as Record<string, unknown>) : null;
+}
+
+export async function sbCreateReview(body: {
+  jobId: string;
+  subjectId: string;
+  rating: number;
+  note: string;
+}): Promise<void> {
+  if (!Number.isInteger(body.rating) || body.rating < 1 || body.rating > 5) {
+    throw new Error("Choose a rating from 1 to 5.");
+  }
+  const note = body.note.trim();
+  if (note.length > 500) throw new Error("Keep the note under 500 characters.");
+  const supabase = createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) throw new Error("Not signed in");
+  const { error } = await supabase.from("job_reviews").insert({
+    job_id: body.jobId,
+    author_id: auth.user.id,
+    subject_id: body.subjectId,
+    rating: body.rating,
+    body: note,
+  });
+  if (error) {
+    if (error.code === "23505") throw new Error("You already left a review on this job.");
+    throw new Error(error.message);
+  }
+}
+
+function mapReview(row: Record<string, unknown>): JobReview {
+  return {
+    id: String(row.id),
+    jobId: String(row.job_id),
+    authorId: String(row.author_id),
+    subjectId: String(row.subject_id),
+    rating: Number(row.rating),
+    body: String(row.body ?? ""),
+    createdAt: String(row.created_at),
+  };
 }

@@ -18,7 +18,7 @@ export default function PrivacyPage() {
           fontSize: "clamp(42px,5vw,72px)",
           marginTop: 20,
           fontWeight: 400,
-          letterSpacing: "-.06em",
+          letterSpacing: "-.02em",
           lineHeight: 0.9,
         }}
       >
@@ -26,9 +26,9 @@ export default function PrivacyPage() {
       </h1>
       <p style={{ marginTop: 32, fontSize: 16, lineHeight: 1.6, color: "var(--color-soft)" }}>
         PhotoGigs collects the account and profile details you provide (name, email, city, bio, skills, and rate)
-        to run accounts, job posts, proposals, and notifications. Payments and chat are not live. Public marketing
+        to run accounts, job posts, proposals, job notes, invites, reviews, and loan requests (amount, tenure, city, and purpose). Payment is arranged between the people on the job. Public marketing
         pages are what crawlers may read. We do not sell your personal data. You can update your profile while
-        signed in, or ask us to delete the account.
+        signed in, or <Link href="/contact" style={{ borderBottom: "1px solid currentColor" }}>ask us</Link> to delete the account.
       </p>
       <p style={{ marginTop: 20 }}>
         <Link href="/" className="btn-dark">

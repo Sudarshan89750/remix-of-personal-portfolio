@@ -20,13 +20,19 @@ import {
   sbAdminStats,
   sbCreateJob,
   sbCreateProposal,
+  sbCreateReview,
   sbDirectory,
   sbGetJob,
   sbGetMe,
   sbGetProfile,
+  sbInviteTalent,
+  sbListJobMessages,
   sbListJobs,
+  sbListReviews,
   sbMyAssigned,
+  sbMyInvites,
   sbMyPosted,
+  sbMyReview,
   sbListNotifications,
   sbMarkAllNotificationsRead,
   sbMarkNotificationRead,
@@ -35,6 +41,7 @@ import {
   sbProposalsForJob,
   sbRejectProposal,
   sbSetJobStatus,
+  sbSendJobMessage,
   sbUnreadCount,
   sbUpdateProfile,
   sbWithdrawProposal,
@@ -129,6 +136,23 @@ export const proposalsApi = {
   accept: (id: string) => wrap(sbAcceptProposal(id)),
   reject: (id: string) => wrap(sbRejectProposal(id)),
   withdraw: (id: string) => wrap(sbWithdrawProposal(id)),
+};
+
+export const messagesApi = {
+  list: (jobId: string) => wrap(sbListJobMessages(jobId)),
+  send: (jobId: string, body: string) => wrap(sbSendJobMessage(jobId, body)),
+};
+
+export const invitesApi = {
+  send: (jobId: string, talentId: string) => wrap(sbInviteTalent(jobId, talentId)),
+  mine: () => wrap(sbMyInvites()),
+};
+
+export const reviewsApi = {
+  forProfile: (subjectId: string) => wrap(sbListReviews(subjectId)),
+  mine: (jobId: string) => wrap(sbMyReview(jobId)),
+  create: (body: { jobId: string; subjectId: string; rating: number; note: string }) =>
+    wrap(sbCreateReview(body)),
 };
 
 export const marketplaceApi = {

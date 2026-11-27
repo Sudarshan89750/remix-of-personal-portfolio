@@ -11,7 +11,9 @@ const MARKETING_LINKS = [
   { href: "/work", label: "Find Work" },
   { href: "/#talent", label: "For Talent" },
   { href: "/#business", label: "For Business" },
+  { href: "/loans", label: "Loans" },
   { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function Nav() {

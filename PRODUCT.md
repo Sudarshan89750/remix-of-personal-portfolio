@@ -12,7 +12,7 @@ brand
 
 ## Product Purpose
 
-PhotoGigs is a job board for photo work. A client posts the city, the date, and the budget. A photographer applies with a price. The client accepts one proposal. The directory of profiles opens after sign-in. A public profile link still loads without an account. Chat, payments, and saved Instagram or WhatsApp hire links are upcoming, and the site says so on /upcoming. Success is one accepted proposal, not a checkout.
+PhotoGigs is a job board for photo work. A client posts the city, the date, and the budget. A photographer applies with a price. The client accepts one proposal. The directory of profiles opens after sign-in. A public profile link still loads without an account. Chat, payments, and saved Instagram or WhatsApp hire links are upcoming, and the site says so on /upcoming. Success is one accepted proposal, not a checkout. Loan pages take a request for gear, a studio, an assignment float, or a personal need. Filing one is not an approval.
 
 ## Brand Personality
 
