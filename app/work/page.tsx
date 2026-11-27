@@ -42,6 +42,8 @@ function WorkBoard() {
   const [error, setError] = useState("");
   const [category, setCategory] = useState("All");
   const [status, setStatus] = useState("open");
+  const [draft, setDraft] = useState("");
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     const t = searchParams.get("tab");
@@ -94,6 +96,7 @@ function WorkBoard() {
             limit: 50,
             status: status || undefined,
             category: category === "All" ? undefined : category,
+            q: search || undefined,
           });
           if (!cancelled) {
             setJobs(data.items ?? []);
@@ -113,7 +116,7 @@ function WorkBoard() {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, user, tab, category, status]);
+  }, [authLoading, user, tab, category, status, search]);
 
   if (authLoading || !user) {
     return (
@@ -152,6 +155,26 @@ function WorkBoard() {
 
       {tab === "open" ? (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 18 }}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setSearch(draft.trim());
+            }}
+            style={{ display: "flex", gap: 8, flex: "1 1 240px", maxWidth: 360 }}
+          >
+            <input
+              className="input-field"
+              type="search"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder="Search by title or city"
+              aria-label="Search work"
+              maxLength={80}
+            />
+            <button type="submit" className="btn-dark">
+              Search
+            </button>
+          </form>
           <select className="input-field" value={status} onChange={(e) => setStatus(e.target.value)} style={{ maxWidth: 160 }} aria-label="Filter by status">
             <option value="open">Open</option>
             <option value="">Any status</option>

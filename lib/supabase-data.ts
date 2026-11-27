@@ -83,7 +83,8 @@ export async function sbListJobs(params?: {
   let q = supabase.from("jobs").select("*").order("created_at", { ascending: false });
   if (params?.status) q = q.eq("status", params.status);
   if (params?.category) q = q.eq("category", params.category);
-  if (params?.q) q = q.ilike("title", `%${params.q}%`);
+  const term = params?.q?.replace(/[%*,().{}\\]/g, "").trim();
+  if (term) q = q.or(`title.ilike.%${term}%,city.ilike.%${term}%`);
   q = q.limit(params?.limit ?? 50);
   const { data, error } = await q;
   if (error) throw new Error(error.message);

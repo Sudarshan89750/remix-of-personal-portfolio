@@ -3,9 +3,9 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { jobsApi, proposalsApi, ApiError } from "@/lib/api";
+import { jobsApi, proposalsApi, usersApi, ApiError } from "@/lib/api";
 import { jobExpired } from "@/lib/supabase-data";
-import type { Job, Proposal } from "@/lib/types";
+import { fullName, type Job, type Proposal } from "@/lib/types";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { Spinner } from "@/components/ui";
 import { BidBar } from "@/components/bid-bar";
@@ -29,6 +29,7 @@ export default function WorkDetailPage() {
   const [submitting, setSubmitting] = useState(false);
   const [actionBusy, setActionBusy] = useState("");
   const [msg, setMsg] = useState("");
+  const [names, setNames] = useState<Record<string, string>>({});
 
   const isOwner = !!(user && job && job.clientId === user.id);
   const isAssignee = !!(user && job && job.freelancerId === user.id);
@@ -55,6 +56,19 @@ export default function WorkDetailPage() {
       ]);
       setProposals(forJob);
       setMyProposal(mine.find((p) => p.jobId === params.id) ?? null);
+
+      const ids = Array.from(
+        new Set([j.clientId, j.freelancerId, ...forJob.map((p) => p.freelancerId)].filter((x): x is string => !!x))
+      );
+      const found = await Promise.all(
+        ids.map((id) =>
+          usersApi
+            .getPublic(id)
+            .then((p) => [id, fullName(p) || "Member"] as const)
+            .catch(() => [id, "Member"] as const)
+        )
+      );
+      setNames(Object.fromEntries(found));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Job not found.");
       setJob(null);
@@ -145,7 +159,7 @@ export default function WorkDetailPage() {
     try {
       const updated = await jobsApi.close(job._id);
       setJob(updated);
-      setMsg("Job closed.");
+      setMsg(job.status === "assigned" ? "Marked complete. You can both leave a review." : "Job closed.");
     } catch (err) {
       setMsg(err instanceof ApiError ? err.message : "Could not close job.");
     } finally {
@@ -183,7 +197,11 @@ export default function WorkDetailPage() {
           <h1 className="dash-title" style={{ marginTop: 10 }}>
             {job.title}
           </h1>
-          <p className="meta" style={{ marginTop: 16 }}>
+          <p className="meta" style={{ marginTop: 12 }}>
+            Posted by {names[job.clientId] ?? "…"}
+            {job.freelancerId ? ` · Hired ${names[job.freelancerId] ?? "…"}` : ""}
+          </p>
+          <p className="meta" style={{ marginTop: 8 }}>
             Budget {money(job.budget)}
             {job.city ? ` · ${job.city}` : ""}
             {job.eventDate ? ` · ${job.eventDate}` : ""}
@@ -219,8 +237,13 @@ export default function WorkDetailPage() {
                 onClick={() => void closeJob()}
                 style={{ opacity: actionBusy === "close" ? 0.7 : 1 }}
               >
-                {actionBusy === "close" ? "Closing…" : "Close job"}
+                {actionBusy === "close" ? "Saving…" : job.status === "assigned" ? "Mark complete" : "Close job"}
               </button>
+              {job.status === "assigned" ? (
+                <p className="meta" style={{ marginTop: 10, maxWidth: "46ch" }}>
+                  Mark it complete once the work is done and you have paid. Reviews open after that.
+                </p>
+              ) : null}
             </div>
           ) : null}
 
@@ -306,7 +329,9 @@ export default function WorkDetailPage() {
                     }}
                   >
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-                      <strong>{money(p.proposedPrice)}</strong>
+                      <strong>
+                        {names[p.freelancerId] ?? "Talent"} · {money(p.proposedPrice)}
+                      </strong>
                       <span className="meta">{p.status}</span>
                     </div>
                     <p style={{ whiteSpace: "pre-wrap", fontSize: 15, lineHeight: 1.6 }}>{p.coverLetter}</p>
@@ -340,7 +365,14 @@ export default function WorkDetailPage() {
           ) : null}
 
           {user && canNote ? <JobThread jobId={job._id} userId={user.id} /> : null}
-          {user && hired && reviewSubject ? <JobReviewForm jobId={job._id} subjectId={reviewSubject} /> : null}
+          {user && job.status === "closed" && hired && reviewSubject ? (
+            <JobReviewForm jobId={job._id} subjectId={reviewSubject} />
+          ) : null}
+          {isAssignee && job.status === "assigned" ? (
+            <p className="meta" style={{ marginTop: 40 }}>
+              When the client marks the job complete, you can review them.
+            </p>
+          ) : null}
 
           <BidBar label={hired && agreed ? "Agreed price" : "Budget"} amount={hired && agreed ? agreed.proposedPrice : job.budget}>
             {canApply && !myProposal ? (

@@ -88,6 +88,7 @@ export const jobsApi = {
     limit?: number;
     status?: string;
     category?: string;
+    q?: string;
   }) => wrap(sbListJobs(params)),
   get: (id: string) => wrap(sbGetJob(id)),
   create: (

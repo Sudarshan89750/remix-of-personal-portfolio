@@ -14,7 +14,10 @@ function hrefFor(n: Notification): string | null {
     n.type === "proposal_received" ||
     n.type === "proposal_accepted" ||
     n.type === "proposal_rejected" ||
-    n.type === "job_closed"
+    n.type === "job_closed" ||
+    n.type === "job_message" ||
+    n.type === "job_invite" ||
+    n.type === "job_review"
   ) {
     return `/work/${n.referenceId}`;
   }

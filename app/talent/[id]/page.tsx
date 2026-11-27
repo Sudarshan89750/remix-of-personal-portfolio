@@ -83,11 +83,6 @@ export default async function TalentProfilePage({
   const { data: auth } = await supabase.auth.getUser();
   const signedIn = !!auth.user;
   const viewerId = auth.user?.id;
-  let viewerRole: string | null = null;
-  if (viewerId) {
-    const { data: me } = await supabase.from("profiles").select("role").eq("id", viewerId).maybeSingle();
-    viewerRole = me?.role ?? null;
-  }
   const { data: reviewRows } = await supabase
     .from("job_reviews")
     .select("id, rating, body")
@@ -194,7 +189,7 @@ export default async function TalentProfilePage({
           <Link href={signedIn ? "/work" : "/login"} className="meta" style={{ display: "block", marginTop: 16, textAlign: "center" }}>
             {signedIn ? "Browse open work" : "Sign in"}
           </Link>
-          {signedIn && viewerId && viewerId !== profile.id && (viewerRole === "business" || viewerRole === "admin") ? (
+          {signedIn && viewerId && viewerId !== profile.id ? (
             <InviteTalent talentId={profile.id} />
           ) : null}
         </aside>
