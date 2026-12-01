@@ -3,7 +3,7 @@ import { siteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-const ROUTES: {
+const ROUTES: { 
   path: string;
   changeFrequency: MetadataRoute.Sitemap[0]["changeFrequency"];
   priority: number;
