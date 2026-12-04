@@ -67,3 +67,5 @@ CREATE INDEX IF NOT EXISTS notifications_user_created_idx ON notifications(user_
 
 CREATE UNIQUE INDEX IF NOT EXISTS proposals_job_creator_unique ON proposals(job_id, creator_id);
 --> statement-breakpoint
+CREATE UNIQUE INDEX IF NOT EXISTS conversations_job_unique ON conversations(job_id) WHERE job_id IS NOT NULL;
+--> statement-breakpoint
