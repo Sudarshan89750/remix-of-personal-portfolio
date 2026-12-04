@@ -1,0 +1,11 @@
+import Link from "next/link";
+import { ArrowUpRight, BriefcaseBusiness, Camera, Users2 } from "lucide-react";
+
+const pathways = [
+  { href: "/jobs", eyebrow: "For every kind of creator", title: "Find your next brief", copy: "Explore photography, video, editing and content projects from people looking for your point of view.", icon: BriefcaseBusiness },
+  { href: "/creators", eyebrow: "A directory of talent", title: "Meet your creative people", copy: "Discover published creator profiles, specialties and collaborators across the community.", icon: Users2 },
+  { href: "/workspace", eyebrow: "Your creative home", title: "Build beyond the frame", copy: "Start with your workspace and follow the platform as creator and client tools come online.", icon: Camera },
+];
+export function MarketplaceSection() {
+ return <section className="mx-auto max-w-[1380px] px-5 py-16 sm:px-8 lg:py-20 xl:px-12"><div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#668c76]">More than a competition</p><h2 className="mt-3 max-w-2xl text-3xl font-semibold leading-tight tracking-[-.05em] text-[#1c261f] sm:text-4xl">A place to make a living from what you make.</h2></div><p className="max-w-sm text-sm leading-6 text-[#778078]">Discover briefs, connect with creative talent and grow your work beyond the next challenge.</p></div><div className="mt-7 grid gap-4 md:grid-cols-3">{pathways.map(({href,eyebrow,title,copy,icon:Icon})=><Link key={href} href={href} className="group rounded-[25px] border border-[#e4e9e4] bg-white p-6 shadow-[0_8px_30px_rgba(24,39,30,.04)] transition hover:-translate-y-1 hover:shadow-lg sm:p-7"><div className="flex items-center justify-between"><span className="grid size-11 place-items-center rounded-2xl bg-[#eaf3ed] text-[#367b65]"><Icon className="size-5"/></span><ArrowUpRight className="size-4 text-[#8a948c] transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#285c49]"/></div><p className="mt-6 text-[9px] font-bold uppercase tracking-[.16em] text-[#78927f]">{eyebrow}</p><h3 className="mt-2 text-xl font-semibold tracking-tight text-[#202a23]">{title}</h3><p className="mt-2 text-sm leading-6 text-[#778078]">{copy}</p></Link>)}</div></section>
+}
