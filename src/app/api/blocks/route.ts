@@ -1,0 +1,10 @@
+import { NextResponse } from "next/server";
+import { and, eq } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "@/db";
+import { userBlocks, users } from "@/db/schema";
+import { getSessionUserId } from "@/lib/member-auth";
+const input=z.object({blockedId:z.string().uuid()});
+export async function GET(request:Request){const userId=getSessionUserId(request);if(!userId)return NextResponse.json({error:"Sign in required."},{status:401});const blocks=await db.select({id:userBlocks.id,blockedId:userBlocks.blockedId,firstName:users.firstName,lastName:users.lastName}).from(userBlocks).innerJoin(users,eq(userBlocks.blockedId,users.id)).where(eq(userBlocks.blockerId,userId));return NextResponse.json({blocks});}
+export async function POST(request:Request){const userId=getSessionUserId(request);if(!userId)return NextResponse.json({error:"Sign in required."},{status:401});const parsed=input.safeParse(await request.json().catch(()=>null));if(!parsed.success||parsed.data.blockedId===userId)return NextResponse.json({error:"Choose a valid member to block."},{status:400});try{const [target]=await db.select({id:users.id}).from(users).where(eq(users.id,parsed.data.blockedId)).limit(1);if(!target)return NextResponse.json({error:"Member not found."},{status:404});const [block]=await db.insert(userBlocks).values({blockerId:userId,blockedId:target.id}).onConflictDoNothing().returning();return NextResponse.json({blocked:true,created:Boolean(block)},{status:201});}catch(error){console.error("Block member failed",error);return NextResponse.json({error:"Could not block this member."},{status:500});}}
+export async function DELETE(request:Request){const userId=getSessionUserId(request);if(!userId)return NextResponse.json({error:"Sign in required."},{status:401});const parsed=input.safeParse(await request.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"Choose a valid member."},{status:400});await db.delete(userBlocks).where(and(eq(userBlocks.blockerId,userId),eq(userBlocks.blockedId,parsed.data.blockedId)));return NextResponse.json({blocked:false});}

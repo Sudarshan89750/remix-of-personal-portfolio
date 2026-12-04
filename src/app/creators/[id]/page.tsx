@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { creatorProfiles, users } from "@/db/schema";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { ReportAction } from "@/components/moderation/report-action";
 
 export const revalidate = 0;
 
@@ -67,7 +68,7 @@ export default async function CreatorDetailPage({ params }: { params: Promise<{ 
             <div className="my-5 border-t border-[#e1e8e1]" />
             <p className="text-[10px] font-bold uppercase tracking-[.15em] text-[#7b897e]">Indicative rate</p>
             <p className="mt-2 text-2xl font-semibold tracking-tight text-[#202a23]">{profile.profile.hourlyRateINR ? "₹" + profile.profile.hourlyRateINR.toLocaleString("en-IN") : "On request"}<span className="text-xs font-normal text-[#89928b]">{profile.profile.hourlyRateINR ? " / hour" : ""}</span></p>
-            <Link href="/signup" className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#174f45] px-4 py-3 text-xs font-bold text-white">Join to collaborate <ArrowUpRight className="size-4" /></Link>
+            <Link href="/signup" className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#174f45] px-4 py-3 text-xs font-bold text-white">Join to collaborate <ArrowUpRight className="size-4" /></Link><ReportAction targetUserId={profile.profile.userId} allowBlock />
           </aside>
         </div>
       </article>

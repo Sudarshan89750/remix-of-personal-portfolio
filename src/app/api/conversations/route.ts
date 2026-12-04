@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { conversations, jobs, proposals, users } from "@/db/schema";
 import { getSessionUserId } from "@/lib/member-auth";
+import { isBlockedEitherWay } from "@/lib/moderation";
 
 const input = z.object({
   jobId: z.string().uuid(),
@@ -61,6 +62,8 @@ export async function POST(request: Request) {
     if (!isClient && otherUserId !== job.clientId) {
       return NextResponse.json({ error: "Only the client and hired creator can chat." }, { status: 403 });
     }
+
+    if (await isBlockedEitherWay(userId, otherUserId)) return NextResponse.json({ error: "Messaging is unavailable between these accounts." }, { status: 403 });
 
     const [acceptedProposal] = await db.select({ id: proposals.id })
       .from(proposals)

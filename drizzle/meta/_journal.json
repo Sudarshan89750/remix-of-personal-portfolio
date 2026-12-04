@@ -29,6 +29,13 @@
       "when": 1796342400000,
       "tag": "0003_creative_marketplace",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796385600000,
+      "tag": "0004_security_moderation",
+      "breakpoints": true
     }
   ]
 }
