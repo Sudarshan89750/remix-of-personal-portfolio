@@ -10,7 +10,7 @@ export async function POST(request:Request) {
  try {
   const parsed=input.safeParse(await request.json());
   if(!parsed.success) return NextResponse.json({error:"Enter a valid email and password."},{status:400});
-  if(!process.env.AUTH_SECRET&&!process.env.ADMIN_SALT) return NextResponse.json({error:"Account sign-in is not configured on this deployment."},{status:503});
+  if(!process.env.AUTH_SECRET) return NextResponse.json({error:"Account sign-in is not configured on this deployment."},{status:503});
   const [user]=await db.select().from(users).where(eq(users.email,parsed.data.email.toLowerCase())).limit(1);
   if(!user?.passwordHash||!(await verifyPassword(parsed.data.password,user.passwordHash))) return NextResponse.json({error:"Email or password is incorrect."},{status:401});
   const response=NextResponse.json({user:{id:user.id,firstName:user.firstName,lastName:user.lastName,email:user.email}});
