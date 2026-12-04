@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { conversations, jobs, proposals } from "@/db/schema";
+import { conversations, jobs, proposals, users } from "@/db/schema";
 import { getSessionUserId } from "@/lib/member-auth";
 
 const input = z.object({
@@ -15,11 +15,26 @@ export async function GET(request: Request) {
   if (!userId) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
 
   try {
-    const all = await db.select().from(conversations).orderBy(conversations.lastMessageAt).limit(150);
+    const all = await db.select().from(conversations).orderBy(desc(conversations.lastMessageAt)).limit(150);
     const mine = all.filter((conversation) =>
       (conversation.participantIds as string[]).includes(userId)
     );
-    return NextResponse.json({ conversations: mine });
+    const otherIds = mine
+      .map((conversation) => (conversation.participantIds as string[]).find((id) => id !== userId))
+      .filter((id): id is string => Boolean(id));
+    const people = otherIds.length
+      ? await db.select({ id: users.id, firstName: users.firstName, lastName: users.lastName })
+          .from(users).where(inArray(users.id, otherIds))
+      : [];
+    const peopleById = new Map(people.map((person) => [person.id, person]));
+    return NextResponse.json({
+      conversations: mine.map((conversation) => ({
+        ...conversation,
+        otherUser: peopleById.get(
+          (conversation.participantIds as string[]).find((id) => id !== userId) || ""
+        ) || null,
+      })),
+    });
   } catch (error) {
     console.error("Conversation list failed", error);
     return NextResponse.json({ error: "Could not load conversations." }, { status: 500 });
