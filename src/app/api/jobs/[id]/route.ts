@@ -26,8 +26,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
     const [updated] = await db.update(jobs)
       .set({ status: parsed.data.status, updatedAt: new Date() })
-      .where(and(eq(jobs.id, id), eq(jobs.clientId, userId)))
+      .where(and(eq(jobs.id, id), eq(jobs.clientId, userId), eq(jobs.status, job.status)))
       .returning();
+    if (!updated) return NextResponse.json({ error: "Brief status changed. Refresh and try again." }, { status: 409 });
     return NextResponse.json({ job: updated });
   } catch (error) {
     console.error("Brief status update failed", error);
