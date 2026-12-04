@@ -9,15 +9,15 @@ import { brand } from "@/data/brand";
 import { cn } from "@/lib/utils";
 
 const links = [
-  { name: "Discover", href: "/competitions" },
-  { name: "How it works", href: "/#how-it-works" },
-  { name: "Scoring", href: "/#scoring" },
+  { name: "Find work", href: "/jobs" },
+  { name: "Creators", href: "/creators" },
+  { name: "Challenges", href: "/competitions" },
 ];
 
 export function Header({ season }: { season?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const active = (href: string) => href === "/competitions" ? pathname.startsWith(href) : href.startsWith("/#") && pathname === "/";
+  const active = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href));
 
   return (
     <header className="site-header sticky top-0 z-50 px-3 pt-3 sm:px-5">
@@ -33,13 +33,13 @@ export function Header({ season }: { season?: string }) {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Link href="/#register" className="px-2 py-2 text-[12px] font-semibold text-[#58635c] hover:text-[#174f45]">Join as creator</Link>
-          <Link href="/#register" className="inline-flex items-center gap-2 rounded-full bg-[#101512] px-4 py-2.5 text-[11px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#234b3d]">Get started <ArrowUpRight className="size-3.5" /></Link>
+          <Link href="/workspace" className="px-2 py-2 text-[12px] font-semibold text-[#58635c] hover:text-[#174f45]">For creators</Link>
+          <Link href="/workspace" className="inline-flex items-center gap-2 rounded-full bg-[#101512] px-4 py-2.5 text-[11px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#234b3d]">Get started <ArrowUpRight className="size-3.5" /></Link>
         </div>
 
         <button type="button" onClick={() => setOpen(!open)} className="grid size-10 place-items-center rounded-full bg-[#f2f4f1] text-[#18231d] md:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>{open ? <X className="size-4"/> : <Menu className="size-4"/>}</button>
       </div>
-      {open && <div className="mx-auto mt-2 max-w-[1380px] rounded-3xl border border-[#e5e9e4] bg-white p-4 shadow-xl md:hidden"><nav className="flex flex-col gap-1">{links.map((link) => <Link key={link.name} href={link.href} onClick={() => setOpen(false)} className="rounded-2xl px-4 py-3 text-sm font-semibold text-[#27332b] hover:bg-[#f3f5f2]">{link.name}</Link>)}</nav><Link href="/#register" onClick={() => setOpen(false)} className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#101512] px-4 py-3 text-sm font-bold text-white">Get started <ArrowUpRight className="size-4"/></Link></div>}
+      {open && <div className="mx-auto mt-2 max-w-[1380px] rounded-3xl border border-[#e5e9e4] bg-white p-4 shadow-xl md:hidden"><nav className="flex flex-col gap-1">{links.map((link) => <Link key={link.name} href={link.href} onClick={() => setOpen(false)} className="rounded-2xl px-4 py-3 text-sm font-semibold text-[#27332b] hover:bg-[#f3f5f2]">{link.name}</Link>)}</nav><Link href="/workspace" onClick={() => setOpen(false)} className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#101512] px-4 py-3 text-sm font-bold text-white">Get started <ArrowUpRight className="size-4"/></Link></div>}
     </header>
   );
 }
