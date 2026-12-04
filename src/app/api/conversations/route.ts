@@ -1,0 +1,8 @@
+import { NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "@/db";
+import { conversations,jobs,proposals } from "@/db/schema";
+import { getSessionUserId } from "@/lib/member-auth";
+const input=z.object({jobId:z.string().uuid(),otherUserId:z.string().uuid()});
+export async function POST(request:Request){const userId=getSessionUserId(request);if(!userId)return NextResponse.json({error:"Sign in required."},{status:401});const parsed=input.safeParse(await request.json().catch(()=>null));if(!parsed.success||parsed.data.otherUserId===userId)return NextResponse.json({error:"Invalid conversation details."},{status:400});try{const [job]=await db.select().from(jobs).where(eq(jobs.id,parsed.data.jobId)).limit(1);if(!job)return NextResponse.json({error:"Brief not found."},{status:404});const [proposal]=await db.select({id:proposals.id}).from(proposals).where(eq(proposals.jobId,job.id)).limit(1);if(userId!==job.clientId){const [ownProposal]=await db.select({id:proposals.id}).from(proposals).where(eq(proposals.creatorId,userId)).limit(1);if(!ownProposal||!proposal)return NextResponse.json({error:"Only the client and applicants can start this conversation."},{status:403});}else if(!proposal)return NextResponse.json({error:"A proposal is required before messaging."},{status:409});const participants=[userId,parsed.data.otherUserId];const [conversation]=await db.insert(conversations).values({jobId:job.id,participantIds:participants}).returning();return NextResponse.json({conversation},{status:201});}catch(error){console.error("Conversation creation failed",error);return NextResponse.json({error:"Could not start conversation."},{status:500});}}
