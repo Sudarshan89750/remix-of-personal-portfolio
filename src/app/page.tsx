@@ -15,7 +15,7 @@ import { WinnersSection } from "@/components/sections/winners-section";
 import { RegistrationSection } from "@/components/sections/registration-section";
 import { FinalCTA } from "@/components/sections/final-cta";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, Camera } from "lucide-react";
+import { AlertCircle, ArrowRight, Camera } from "lucide-react";
 import { InstagramIcon } from "@/components/ui/icons";
 import { brand } from "@/data/brand";
 
