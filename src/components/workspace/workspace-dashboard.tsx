@@ -1,5 +1,5 @@
 "use client";
-import { useEffect,useState } from "react";
+import { useCallback,useEffect,useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight,Bell,BriefcaseBusiness,Check,MessageCircle,X } from "lucide-react";
@@ -7,8 +7,8 @@ type Job={id:string;title:string;status:string;createdAt:string};
 type Proposal={id:string;jobId:string;coverLetter:string;bidINR:number;deliveryDays:number|null;status:string;createdAt:string};
 type Data={user:{firstName:string;lastName:string};ownJobs:Job[];sentProposals:{proposal:Proposal;jobTitle:string;jobId:string}[];receivedProposals:{proposal:Proposal;jobTitle:string;jobId:string;creatorName:string|null;creatorId:string}[];notifications:{id:string;title:string;body:string|null;href:string|null;createdAt:string;readAt:string|null}[]};
 export function WorkspaceDashboard(){const router=useRouter();const [data,setData]=useState<Data|null>(null);const [error,setError]=useState("");const [loading,setLoading]=useState(true);const [busy,setBusy]=useState("");
-async function load(){const r=await fetch("/api/workspace");if(r.status===401){router.push("/login");return;}const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load workspace.");setData(d);}
-useEffect(()=>{load().catch(e=>setError(e.message)).finally(()=>setLoading(false));},[]);
+const load=useCallback(async()=>{const r=await fetch("/api/workspace");if(r.status===401){router.push("/login");return;}const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load workspace.");setData(d);},[router]);
+useEffect(()=>{load().catch(e=>setError(e.message)).finally(()=>setLoading(false));},[load]);
 async function review(id:string,status:"accepted"|"rejected"){setBusy(id);setError("");try{const r=await fetch("/api/proposals/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not update proposal.");await load();}catch(e){setError(e instanceof Error?e.message:"Something went wrong.");}finally{setBusy("");}}
 if(loading)return <div className="mt-8 rounded-2xl bg-white p-8 text-sm text-[#778078]">Loading your workspace…</div>;
 if(!data)return <div className="mt-8 rounded-2xl bg-white p-8 text-sm text-[#9b5142]">{error||"Sign in to view your workspace."}</div>;
