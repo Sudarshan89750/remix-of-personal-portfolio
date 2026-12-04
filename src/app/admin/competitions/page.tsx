@@ -15,12 +15,12 @@ export default async function CompetitionsList() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold">Competitions</h1>
-          <p className="text-sm text-zinc-500 mt-1">{totalCount} total</p>
+          <h1 className="admin-title">Competitions</h1>
+          <p className="admin-muted mt-2 text-xs">{totalCount} total</p>
         </div>
         <Link
           href="/admin/competitions/new"
-          className="flex items-center gap-2 px-4 py-2 bg-red-500/10 text-red-400 rounded-lg text-sm font-medium hover:bg-red-500/20 transition-colors"
+          className="admin-primary"
         >
           <Plus className="size-4" />
           New Competition
@@ -28,15 +28,15 @@ export default async function CompetitionsList() {
       </div>
 
       {allCompetitions.length === 0 ? (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-12 text-center">
-          <p className="text-zinc-500 text-sm">No competitions yet.</p>
-          <Link href="/admin/competitions/new" className="text-red-400 text-sm mt-2 inline-block hover:text-red-300">Create one</Link>
+        <div className="admin-card p-12 text-center">
+          <p className="text-muted-foreground text-sm">No competitions yet.</p>
+          <Link href="/admin/competitions/new" className="text-brand text-sm mt-2 inline-block">Create one</Link>
         </div>
       ) : (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
+        <div className="admin-table-wrap">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-zinc-800 text-left text-zinc-500 text-xs">
+              <tr className="text-left">
                 <th className="p-3 font-medium">ID</th>
                 <th className="p-3 font-medium">Title</th>
                 <th className="p-3 font-medium">Season</th>
@@ -48,20 +48,20 @@ export default async function CompetitionsList() {
             </thead>
             <tbody>
               {allCompetitions.map((c) => (
-                <tr key={c.id} className="border-b border-zinc-800/50 hover:bg-zinc-800/30 transition-colors">
-                  <td className="p-3 text-zinc-400 font-mono text-xs">{c.id}</td>
+                <tr key={c.id} className="transition-colors">
+                  <td className="p-3 text-muted-foreground font-mono text-xs">{c.id}</td>
                   <td className="p-3 font-medium">{c.title}</td>
-                  <td className="p-3 text-zinc-400">S{c.season}</td>
+                  <td className="p-3 text-muted-foreground">S{c.season}</td>
                   <td className="p-3">
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${c.status === "open" ? "bg-green-500/10 text-green-400" : c.status === "upcoming" ? "bg-blue-500/10 text-blue-400" : "bg-zinc-800 text-zinc-500"}`}>
+                    <span className={`text-xs px-2 py-0.5 rounded-full ${c.status === "open" ? "bg-[#e5f2eb] text-[#28624f]" : c.status === "upcoming" ? "bg-[#eeecff] text-[#6c63b4]" : "bg-surface-alt text-muted-foreground"}`}>
                       {c.status}
                     </span>
                   </td>
-                  <td className="p-3 text-zinc-300">₹{c.prizeINR?.toLocaleString()}</td>
+                  <td className="p-3 text-foreground">₹{c.prizeINR?.toLocaleString()}</td>
                   <td className="p-3 text-zinc-500 font-mono text-xs">{c.slug}</td>
                   <td className="p-3">
                     <div className="flex items-center gap-2">
-                      <Link href={`/admin/competitions/${c.id}`} className="p-1.5 rounded-md hover:bg-zinc-700 text-zinc-400 hover:text-zinc-100 transition-colors">
+                      <Link href={`/admin/competitions/${c.id}`} className="p-1.5 rounded-md hover:bg-zinc-700 text-zinc-400 hover:text-foreground transition-colors">
                         <Pencil className="size-3.5" />
                       </Link>
                       <DeleteButton id={c.id} />
