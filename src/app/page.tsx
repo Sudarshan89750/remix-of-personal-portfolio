@@ -14,6 +14,7 @@ import { WhyPhotoGigs } from "@/components/sections/why-photogigs";
 import { WinnersSection } from "@/components/sections/winners-section";
 import { RegistrationSection } from "@/components/sections/registration-section";
 import { FinalCTA } from "@/components/sections/final-cta";
+import { MarketplaceSection } from "@/components/sections/marketplace-section";
 import { Button } from "@/components/ui/button";
 import { AlertCircle, ArrowRight, Camera } from "lucide-react";
 import { InstagramIcon } from "@/components/ui/icons";
@@ -98,6 +99,7 @@ export default async function HomePage() {
               {[{n:"01",t:"Show your perspective",d:"Build a visible body of work and let your creative point of view lead."},{n:"02",t:"Take on a challenge",d:"Explore creative briefs and put your skills into practice."},{n:"03",t:"Get recognised",d:"Share your work with a community that celebrates visual storytelling."}].map(item=><article key={item.n} className="rounded-[26px] border border-[#e5e9e4] bg-white p-6 shadow-[0_8px_30px_rgba(24,39,30,.045)] sm:p-8"><p className="text-[10px] font-bold tracking-[.18em] text-[#6e9b84]">{item.n}</p><h2 className="mt-5 text-xl font-semibold tracking-tight text-[#1b241e]">{item.t}</h2><p className="mt-2 text-sm leading-6 text-[#78817a]">{item.d}</p></article>)}
             </div>
           </section>
+          <MarketplaceSection />
           <section className="mx-auto max-w-[1380px] px-5 pb-20 sm:px-8 xl:px-12">
             <div className="flex flex-col items-start justify-between gap-5 rounded-[30px] bg-[#174f45] p-7 text-white sm:flex-row sm:items-center sm:p-10">
               <div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#b9d9cb]">Between seasons</p><h2 className="mt-3 text-3xl font-semibold tracking-tight">The next challenge is being curated.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-white/70">Follow PhotoGigs to hear when new competitions and creator opportunities open.</p></div>
@@ -121,6 +123,7 @@ export default async function HomePage() {
         <HowItWorks steps={competition.steps} />
         <ScoringSection competition={competition} />
         <WhyPhotoGigs />
+        <MarketplaceSection />
         <WinnersSection />
         <RegistrationSection competition={competition} />
         <FinalCTA competition={competition} />
