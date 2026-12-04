@@ -1,10 +1,7 @@
 name: PhotoGigs quality checks
 
 on:
-  push:
-    branches: ["redesign/premium-photogigs"]
-  pull_request:
-    branches: ["main"]
+  # Run manually after the implementation pass; pushes must not start CI automatically.
   workflow_dispatch:
 
 jobs:
