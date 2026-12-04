@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { jobs, proposals } from "@/db/schema";
+import { jobs, proposals, notifications } from "@/db/schema";
 import { getSessionUserId } from "@/lib/member-auth";
 
 const input=z.object({coverLetter:z.string().trim().min(40).max(6000),bidINR:z.number().int().positive(),deliveryDays:z.number().int().positive().max(365).optional()});
@@ -19,6 +19,7 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
   const [existing]=await db.select({id:proposals.id}).from(proposals).where(and(eq(proposals.jobId,id),eq(proposals.creatorId,creatorId))).limit(1);
   if(existing) return NextResponse.json({error:"You have already sent a proposal for this brief."},{status:409});
   const [proposal]=await db.insert(proposals).values({jobId:id,creatorId,...parsed.data,status:"submitted"}).returning();
+  await db.insert(notifications).values({userId:job.clientId,type:"new_proposal",title:"A creator sent a proposal",body:"A new proposal is waiting for your review.",href:"/workspace"});
   return NextResponse.json({proposal},{status:201});
  } catch(error) { console.error("Proposal submission failed",error);return NextResponse.json({error:"Could not send your proposal."},{status:500}); }
 }
