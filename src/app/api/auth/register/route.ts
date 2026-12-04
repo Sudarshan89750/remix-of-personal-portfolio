@@ -9,7 +9,7 @@ export async function POST(request:Request) {
  try {
   const parsed=input.safeParse(await request.json());
   if(!parsed.success) return NextResponse.json({error:"Enter a valid name, email and password (at least 8 characters)."}, {status:400});
-  if(!process.env.AUTH_SECRET&&!process.env.ADMIN_SALT) return NextResponse.json({error:"Account sign-in is not configured on this deployment."},{status:503});
+  if(!process.env.AUTH_SECRET) return NextResponse.json({error:"Account sign-in is not configured on this deployment."},{status:503});
   const data=parsed.data;
   const passwordHash=await hashPassword(data.password);
   const [user]=await db.insert(users).values({email:data.email.toLowerCase(),firstName:data.firstName,lastName:data.lastName,fullName:data.firstName+" "+data.lastName,passwordHash}).returning({id:users.id,firstName:users.firstName,lastName:users.lastName,email:users.email});
