@@ -51,10 +51,10 @@ export function Footer({ season }: { season?: string }) {
               </span>
               <ul className="flex flex-col gap-2.5">
                 {[
-                  { name: "All Competitions", href: "/competitions" },
-                  { name: "How it Works", href: "/#how-it-works" },
-                  { name: "Scoring Criteria", href: "/#scoring" },
-                  { name: "Register Now", href: "/#register" },
+                  { name: "Creative Jobs", href: "/jobs" },
+                  { name: "Find Creators", href: "/creators" },
+                  { name: "Competitions", href: "/competitions" },
+                  { name: "Your Workspace", href: "/workspace" },
                 ].map((link) => (
                   <li key={link.name}>
                     <Link
