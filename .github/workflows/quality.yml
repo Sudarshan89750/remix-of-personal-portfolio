@@ -18,3 +18,11 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npx tsc --noEmit
+      - name: Production build
+        run: npm run build
+        env:
+          DATABASE_URL: postgresql://build:build@127.0.0.1:5432/photogigs
+          AUTH_SECRET: photogigs-ci-build-secret-value-at-least-32-characters
+          ADMIN_PASSWORD: ci-placeholder
+          ADMIN_SALT: ci-placeholder
+          PUBLIC_SITE_URL: http://localhost:3000
