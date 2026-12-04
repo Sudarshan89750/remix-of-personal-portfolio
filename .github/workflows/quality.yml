@@ -5,6 +5,7 @@ on:
     branches: ["redesign/premium-photogigs"]
   pull_request:
     branches: ["main"]
+  workflow_dispatch:
 
 jobs:
   quality:
