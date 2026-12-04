@@ -120,7 +120,7 @@ export const conversations = pgTable('conversations', {
   participantIds: jsonb('participant_ids').$type<string[]>().notNull(),
   lastMessageAt: timestamp('last_message_at', { withTimezone: true }).defaultNow().notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
-});
+}, (table) => [uniqueIndex('conversations_job_unique').on(table.jobId)]);
 
 export const messages = pgTable('messages', {
   id: uuid('id').defaultRandom().primaryKey().notNull(),
