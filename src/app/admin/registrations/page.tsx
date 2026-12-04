@@ -25,20 +25,20 @@ export default async function RegistrationsList() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold">Registrations</h1>
-          <p className="text-sm text-zinc-500 mt-1">{totalCount} total</p>
+          <h1 className="admin-title">Registrations</h1>
+          <p className="admin-muted mt-2 text-xs">{totalCount} total</p>
         </div>
       </div>
 
       {all.length === 0 ? (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-12 text-center">
-          <p className="text-zinc-500 text-sm">No registrations yet.</p>
+        <div className="admin-card p-12 text-center">
+          <p className="text-muted-foreground text-sm">No registrations yet.</p>
         </div>
       ) : (
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden">
+        <div className="admin-table-wrap">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-zinc-800 text-left text-zinc-500 text-xs">
+              <tr className="text-left">
                 <th className="p-3 font-medium">ID</th>
                 <th className="p-3 font-medium">User</th>
                 <th className="p-3 font-medium">Instagram</th>
@@ -50,13 +50,13 @@ export default async function RegistrationsList() {
             </thead>
             <tbody>
               {all.map((r) => (
-                <tr key={r.id} className="border-b border-zinc-800/50 hover:bg-zinc-800/30 transition-colors">
-                  <td className="p-3 text-zinc-400 font-mono text-xs">{r.id}</td>
+                <tr key={r.id} className="transition-colors">
+                  <td className="p-3 text-muted-foreground font-mono text-xs">{r.id}</td>
                   <td className="p-3 font-medium text-xs">{userMap.get(r.userId || "") || r.userId?.slice(0, 8) || "—"}</td>
-                  <td className="p-3 text-zinc-300">{r.instagramHandle || "—"}</td>
-                  <td className="p-3 text-zinc-400 text-xs">{compMap.get(r.competitionId || 0) || `ID: ${r.competitionId}`}</td>
+                  <td className="p-3 text-foreground">{r.instagramHandle || "—"}</td>
+                  <td className="p-3 text-muted-foreground text-xs">{compMap.get(r.competitionId || 0) || `ID: ${r.competitionId}`}</td>
                   <td className="p-3">
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${r.paymentStatus === "paid" ? "bg-green-500/10 text-green-400" : "bg-amber-500/10 text-amber-400"}`}>
+                    <span className={`text-xs px-2 py-0.5 rounded-full ${r.paymentStatus === "paid" ? "bg-[#e5f2eb] text-[#28624f]" : "bg-[#f7f0df] text-[#8b6c32]"}`}>
                       {r.paymentStatus}
                     </span>
                   </td>
