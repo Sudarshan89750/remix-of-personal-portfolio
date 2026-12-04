@@ -2,7 +2,7 @@ import { createHmac, randomBytes, scrypt as nodeScrypt, timingSafeEqual } from "
 
 const SESSION_COOKIE = "photogigs_session";
 const SESSION_DAYS = 7;
-const secret = () => process.env.AUTH_SECRET || process.env.ADMIN_SALT || "";
+const secret = () => process.env.AUTH_SECRET || "";
 
 function scrypt(value: string, salt: string) {
   return new Promise<Buffer>((resolve,reject)=>nodeScrypt(value,salt,64,(error,key)=>error?reject(error):resolve(key as Buffer)));
