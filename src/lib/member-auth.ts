@@ -20,7 +20,7 @@ export async function verifyPassword(password: string,stored: string) {
   return actual.length===expected.length && timingSafeEqual(actual,expected);
 }
 export function createSessionToken(userId: string) {
-  if(!secret()) throw new Error("AUTH_SECRET or ADMIN_SALT must be configured");
+  if(!secret()) throw new Error("AUTH_SECRET must be configured");
   const expires=Math.floor(Date.now()/1000)+SESSION_DAYS*24*60*60;
   const payload=userId+"."+expires;
   const signature=createHmac("sha256",secret()).update(payload).digest("hex");
@@ -41,7 +41,7 @@ export function readSessionToken(token?: string | null) {
 export function getSessionUserId(request: Request) {
   const cookie=request.headers.get("cookie")||"";
   const token=cookie.split(";").map(part=>part.trim()).find(part=>part.startsWith(SESSION_COOKIE+"="))?.slice(SESSION_COOKIE.length+1);
-  return readSessionToken(token ? decodeURIComponent(token) : null);
+  try { return readSessionToken(token ? decodeURIComponent(token) : null); } catch { return null; }
 }
 export const sessionCookieName=SESSION_COOKIE;
 export const sessionMaxAge=SESSION_DAYS*24*60*60;
