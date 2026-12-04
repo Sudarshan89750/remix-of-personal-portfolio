@@ -137,3 +137,22 @@ footer a:hover { color:#245b47; }
   .site-header { padding-top:8px; }
   .site-header-inner { min-height:54px; }
 }
+
+#admin-app .bg-zinc-800\/60,#admin-app .bg-zinc-800\/40,#admin-app .bg-zinc-800 { background:var(--surface-alt); }
+#admin-app .border-zinc-700,#admin-app .border-zinc-700\/60,#admin-app .border-zinc-800 { border-color:var(--border); }
+#admin-app .text-zinc-100,#admin-app .text-zinc-200,#admin-app .text-zinc-300 { color:var(--foreground); }
+#admin-app .text-zinc-400,#admin-app .text-zinc-500,#admin-app .text-zinc-600 { color:var(--muted-foreground); }
+#admin-app .bg-red-500\/10,#admin-app .bg-red-500\/20 { background:var(--chart-mint); }
+#admin-app .border-red-500\/20,#admin-app .border-red-500\/30 { border-color:var(--border); }
+#admin-app form > .bg-zinc-900,#admin-app form .bg-zinc-900 { background:var(--surface); border:1px solid var(--border); border-radius:22px; box-shadow:var(--shadow-card); }
+#admin-app form input,#admin-app form select,#admin-app form textarea { min-height:42px; border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:13px; }
+#admin-app form input:focus,#admin-app form select:focus,#admin-app form textarea:focus { outline:2px solid var(--ring); border-color:var(--brand); }
+#admin-app form label { color:var(--muted-foreground); font-size:11px; font-weight:600; }
+#admin-app form .grid.grid-cols-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#admin-app form .grid.grid-cols-3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#admin-app form button[type="submit"] { border-radius:999px; background:var(--brand); color:var(--brand-foreground); font-weight:700; }
+#admin-app form h2 { color:var(--foreground); }
+@media(max-width:640px) {
+  #admin-app form .grid.grid-cols-2,#admin-app form .grid.grid-cols-3 { grid-template-columns:minmax(0,1fr); }
+  #admin-app form > .bg-zinc-900,#admin-app form .bg-zinc-900 { padding:17px; }
+}
