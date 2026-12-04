@@ -51,3 +51,5 @@ CREATE INDEX IF NOT EXISTS proposals_job_idx ON proposals(job_id);
 CREATE INDEX IF NOT EXISTS proposals_creator_idx ON proposals(creator_id);
 CREATE INDEX IF NOT EXISTS messages_conversation_created_idx ON messages(conversation_id, created_at);
 CREATE INDEX IF NOT EXISTS notifications_user_created_idx ON notifications(user_id, created_at DESC);
+
+CREATE UNIQUE INDEX IF NOT EXISTS proposals_job_creator_unique ON proposals(job_id, creator_id);
