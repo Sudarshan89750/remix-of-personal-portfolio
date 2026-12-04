@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Award, Camera, LayoutDashboard, Trophy, Users, Search, Bell, ChevronDown, Menu } from "lucide-react";
+import { Award, Camera, LayoutDashboard, Trophy, Users, Search, Bell, ChevronDown, BriefcaseBusiness, UserRound } from "lucide-react";
 import { LogoutButton } from "@/components/layout/admin-logout";
 
 const navItems = [
@@ -10,6 +10,8 @@ const navItems = [
   { label: "Competitions", href: "/admin/competitions", icon: Award },
   { label: "Winners", href: "/admin/winners", icon: Trophy },
   { label: "Registrations", href: "/admin/registrations", icon: Users },
+  { label: "Creative jobs", href: "/admin/jobs", icon: BriefcaseBusiness },
+  { label: "Creators", href: "/admin/creators", icon: UserRound },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
