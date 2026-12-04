@@ -1,36 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PhotoGigs
 
-## Getting Started
+PhotoGigs is a creative community and marketplace for photographers, filmmakers, editors and content creators. The app combines creative competitions with a job board, creator directory and member workspace.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Next.js App Router, React and TypeScript
+- Neon serverless Postgres with Drizzle ORM
+- Tailwind CSS
+- Zod request validation
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Install dependencies with `npm install`.
+2. Copy `.env.example` to `.env.local`.
+3. Set `DATABASE_URL` to a PostgreSQL/Neon connection string.
+4. Set `AUTH_SECRET` to a long, unique random value (at least 32 bytes). Do not reuse the admin password or commit secrets.
+5. Set `ADMIN_PASSWORD` and `ADMIN_SALT` for the separate admin area.
+6. Apply database migrations with `npm run db:migrate`.
+7. Start the app with `npm run dev`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Marketplace capabilities
 
-## Learn More
+- Member registration, sign-in, sign-out and signed HTTP-only sessions
+- Creator profiles and public creator directory
+- Job publishing, public job listings and job detail pages
+- Proposal submission, client review and acceptance
+- Private conversation endpoints and inbox
+- Member notifications and a personalized workspace
+- Existing competition registration and admin management remain available
 
-To learn more about Next.js, take a look at the following resources:
+## Database changes
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The creative marketplace migration is `drizzle/0003_creative_marketplace.sql`. It adds password hashes to existing users and creates creator profiles, jobs, proposals, conversations, messages and notifications. Run migrations against a database backup/staging environment before production.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Important production work
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Before opening the marketplace publicly, configure HTTPS and a strong `AUTH_SECRET`, add persistent rate limiting for authentication and messaging endpoints, verify email ownership, implement password reset and account recovery, add abuse reporting/moderation, and run the complete migration/build/browser test suite. Payments, escrow, contracts, refunds and dispute resolution are not implemented.
