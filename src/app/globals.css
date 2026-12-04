@@ -156,3 +156,13 @@ footer a:hover { color:#245b47; }
   #admin-app form .grid.grid-cols-2,#admin-app form .grid.grid-cols-3 { grid-template-columns:minmax(0,1fr); }
   #admin-app form > .bg-zinc-900,#admin-app form .bg-zinc-900 { padding:17px; }
 }
+
+#admin-app .bg-zinc-950 { background:var(--background); }
+#admin-app .admin-content .max-w-sm > .bg-zinc-900 { border-radius:26px; padding:30px; }
+#admin-app .admin-content .max-w-sm h1 { color:var(--foreground); font-size:21px; letter-spacing:-.04em; }
+#admin-app .admin-content .max-w-sm button[type="submit"] { min-height:44px; border-radius:999px; background:var(--brand); color:var(--brand-foreground); font-weight:700; }
+#admin-app .admin-content .max-w-sm input { background:var(--surface-alt); }
+#admin-app .admin-content .max-w-sm .text-red-400 { color:var(--brand); }
+#admin-app .admin-content .max-w-sm .bg-red-500\/10 { background:var(--chart-mint); }
+#admin-app .admin-content .max-w-sm .border-red-500\/20 { border-color:var(--border); }
+#admin-app .admin-content .max-w-sm .text-zinc-600 { color:var(--muted-foreground); }
