@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, timestamp, boolean, jsonb, uuid, varchar } from 'drizzle-orm/pg-core';
+import { pgTable, serial, text, integer, timestamp, boolean, jsonb, uuid, varchar, uniqueIndex } from 'drizzle-orm/pg-core';
 
 export const users = pgTable('users', {
   id: uuid('id').defaultRandom().primaryKey().notNull(),
@@ -112,7 +112,7 @@ export const proposals = pgTable('proposals', {
   deliveryDays: integer('delivery_days'),
   status: varchar('status', { length: 24 }).default('submitted').notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
-});
+}, (table) => [uniqueIndex('proposals_job_creator_unique').on(table.jobId, table.creatorId)]);
 
 export const conversations = pgTable('conversations', {
   id: uuid('id').defaultRandom().primaryKey().notNull(),
