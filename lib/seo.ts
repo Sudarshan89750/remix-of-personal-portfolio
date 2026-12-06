@@ -1,11 +1,27 @@
 import type { Metadata } from "next";
 
-/** Canonical site origin — set NEXT_PUBLIC_SITE_URL in production. */
+/** Canonical production origin for PhotoGigs (GSC property + sitemap host). */
+const CANONICAL_ORIGIN = "https://www.photogigs.in";
+
+/**
+ * Canonical site origin — set NEXT_PUBLIC_SITE_URL in production.
+ * Must match the Search Console property host or every sitemap URL is rejected
+ * as "URL not allowed" (e.g. sitemap on .in listing .com URLs).
+ */
 export function siteUrl(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
-  if (configured) return configured;
+  if (configured) {
+    try {
+      const host = new URL(configured).hostname.replace(/^www\./, "");
+      /* Live site + GSC are photogigs.in — never emit photogigs.com in SEO surfaces */
+      if (host === "photogigs.com") return CANONICAL_ORIGIN;
+    } catch {
+      /* fall through */
+    }
+    return configured;
+  }
   if (process.env.NODE_ENV === "production") {
-    throw new Error("NEXT_PUBLIC_SITE_URL is required in production");
+    return CANONICAL_ORIGIN;
   }
   return "http://localhost:3001";
 }
