@@ -98,7 +98,7 @@ export default function ProfilePage() {
 
   if (loading || !hydrated || !user) {
     return (
-      <div className="hour-page" style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "80px 48px" }}>
+      <div className="hour-page profile-editor" style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "12px", color: "var(--color-soft)" }}>
           <Spinner /> Loading your profile
         </div>
@@ -204,7 +204,7 @@ export default function ProfilePage() {
   const steps = ["Basics", "Proof"];
 
   return (
-    <div className="hour-page" style={{ minHeight: "100vh", padding: "80px 48px 120px" }}>
+    <div className="hour-page profile-editor" style={{ minHeight: "100vh", padding: "48px 24px 120px" }}>
       <div style={{ maxWidth: "720px", margin: "0 auto" }}>
         <div className="micro" style={{ marginBottom: "30px" }}>Profile / N° 001</div>
         <h1 style={{ fontFamily: "var(--font-serif)", fontWeight: 400, fontSize: "clamp(48px,5vw,76px)", lineHeight: ".9", letterSpacing: "-.02em" }}>
@@ -296,13 +296,13 @@ export default function ProfilePage() {
                 <p className="meta" style={{ marginTop: 8, fontSize: 12 }}>JPEG, PNG, or WebP, under 8 MB.</p>
               </div>
             </div>
-            <div style={{ display: "grid", gap: "20px", gridTemplateColumns: "1fr 1fr" }}>
+            <div className="profile-grid-2" style={{ display: "grid", gap: "20px", gridTemplateColumns: "1fr 1fr" }}>
               <Input label="First name" value={form.firstName} onChange={(e) => set("firstName", e.target.value)} required placeholder="Ananya" />
               <Input label="Last name" value={form.lastName} onChange={(e) => set("lastName", e.target.value)} required placeholder="Patel" />
               <Input label="Phone" value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="10-digit number" />
               <Input label="Hourly rate (INR)" type="number" min={0} value={form.hourlyRate} onChange={(e) => set("hourlyRate", e.target.value)} placeholder="e.g. 2500" />
               <Input label="City" value={form.city} onChange={(e) => set("city", e.target.value)} placeholder="Mumbai" />
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+              <div className="profile-grid-2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
                 <Input label="State" value={form.state} onChange={(e) => set("state", e.target.value)} placeholder="MH" />
                 <Input label="Country" value={form.country} onChange={(e) => set("country", e.target.value)} placeholder="India" />
               </div>

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { notificationsApi } from "@/lib/api";
 import { initials } from "@/lib/types";
@@ -57,14 +57,15 @@ function isActive(pathname: string, href: string, search: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function AppNav({ children }: { children: React.ReactNode }) {
+function AppNavInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const search = searchParams?.toString() ? `?${searchParams.toString()}` : "";
   const { user, logout, loading: authLoading } = useAuth();
   const [unread, setUnread] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mode, setModeState] = useState<HourMode>(() => getMode());
-  const [search, setSearch] = useState("");
 
   useEffect(() => {
     /* Wait for auth before deciding workspace — avoid demoting admin mid-load */
@@ -97,23 +98,42 @@ export function AppNav({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    setSearch(window.location.search);
-  }, [pathname]);
-
-  useEffect(() => {
     if (!user) return;
     notificationsApi.unreadCount().then(setUnread).catch(() => setUnread(0));
   }, [user]);
 
   useEffect(() => {
     setSidebarOpen(false);
-  }, [pathname]);
+  }, [pathname, search]);
 
   const isAdminUser = user?.role === "admin";
   const preferAdmin = isAdminUser && mode === "admin";
   const preferClient = !preferAdmin && mode === "business";
   const nav = preferAdmin ? ADMIN_NAV : preferClient ? CLIENT_NAV : TALENT_NAV;
+  const tabNav = preferAdmin
+    ? ADMIN_NAV.filter((item) =>
+        ["Overview", "Users", "Categories", "Loan requests", "Job moderation"].includes(item.label)
+      ).map((item) => {
+        if (item.label === "Loan requests") return { ...item, label: "Loans" };
+        if (item.label === "Job moderation") return { ...item, label: "Jobs" };
+        return item;
+      })
+    : preferClient
+      ? CLIENT_NAV.filter((item) =>
+          ["Overview", "Post a job", "My jobs", "Loans", "Company profile"].includes(item.label)
+        ).map((item) => {
+          if (item.label === "Company profile") return { ...item, label: "Profile" };
+          if (item.label === "Post a job") return { ...item, label: "Post" };
+          if (item.label === "My jobs") return { ...item, label: "Jobs" };
+          return item;
+        })
+      : TALENT_NAV.filter((item) =>
+          ["Overview", "Find work", "Loans", "Messages", "My profile"].includes(item.label)
+        ).map((item) => {
+          if (item.label === "My profile") return { ...item, label: "Profile" };
+          if (item.label === "Find work") return { ...item, label: "Work" };
+          return item;
+        });
   const avatar = user
     ? initials({ first_name: user.first_name, last_name: user.last_name })
     : "PG";
@@ -126,26 +146,38 @@ export function AppNav({ children }: { children: React.ReactNode }) {
     if (next === "admin" && !isAdminUser) return;
     setMode(next);
     setModeState(next);
-    if (next === "admin") router.push("/admin");
-    else if (pathname.startsWith("/admin")) router.push("/dashboard");
+    setSidebarOpen(false);
+    if (next === "admin") {
+      router.push("/admin");
+      return;
+    }
+    if (pathname.startsWith("/admin")) {
+      router.push("/dashboard");
+      return;
+    }
+    /* Force a soft refresh of shell routes so talent/business chrome swaps cleanly on mobile */
+    if (pathname === "/dashboard" || pathname.startsWith("/work") || pathname.startsWith("/talent")) {
+      router.refresh();
+    }
   }
 
   return (
     <div className="pg-dash">
-      <div className="app">
+      <div className={`app${sidebarOpen ? " drawer-open" : ""}`}>
         <header className="topbar">
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
             <button
               type="button"
               className="mobile-menu"
-              aria-label="Open navigation"
+              aria-label={sidebarOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={sidebarOpen}
               onClick={() => setSidebarOpen((v) => !v)}
             >
-              ☰
+              {sidebarOpen ? "✕" : "☰"}
             </button>
             <Link href={preferAdmin ? "/admin" : "/dashboard"} className="brand">
               <div className="brandmark">P</div>
-              PhotoGigs
+              <span className="brand-text">PhotoGigs</span>
             </Link>
           </div>
           <div className="top-actions">
@@ -154,7 +186,7 @@ export function AppNav({ children }: { children: React.ReactNode }) {
               showAdmin={isAdminUser}
               onChange={changeWorkspace}
             />
-            <Link href="/upcoming" className="btn btn-secondary btn-small">
+            <Link href="/upcoming" className="btn btn-secondary btn-small top-help">
               Help
             </Link>
             {unread > 0 ? (
@@ -167,7 +199,7 @@ export function AppNav({ children }: { children: React.ReactNode }) {
             </Link>
             <button
               type="button"
-              className="btn btn-secondary btn-small"
+              className="btn btn-secondary btn-small top-signout"
               aria-label="Sign out"
               onClick={async () => {
                 await logout();
@@ -179,51 +211,97 @@ export function AppNav({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
+        {sidebarOpen ? (
+          <button
+            type="button"
+            className="sidebar-scrim"
+            aria-label="Close navigation"
+            onClick={() => setSidebarOpen(false)}
+          />
+        ) : null}
+
         <div className="layout">
-          <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
-            <div className="side-label">Workspace</div>
-            <nav className="nav" aria-label="Workspace">
-              {nav.map((item) => (
-                <Link
-                  key={`${item.label}-${item.href}`}
-                  href={item.href}
-                  className={isActive(pathname, item.href, search) ? "active" : undefined}
-                  aria-current={isActive(pathname, item.href, search) ? "page" : undefined}
-                >
-                  <span className="ico">{item.ico}</span>
-                  {item.label}
+          <aside className={`sidebar${sidebarOpen ? " open" : ""}`} aria-hidden={!sidebarOpen}>
+            <div className="sidebar-scroll">
+              <div className="side-label">Workspace</div>
+              <nav className="nav" aria-label="Workspace">
+                {nav.map((item) => (
+                  <Link
+                    key={`${item.label}-${item.href}`}
+                    href={item.href}
+                    className={isActive(pathname, item.href, search) ? "active" : undefined}
+                    aria-current={isActive(pathname, item.href, search) ? "page" : undefined}
+                  >
+                    <span className="ico">{item.ico}</span>
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+              <div className="side-label">Account</div>
+              <nav className="nav">
+                <Link href="/profile">
+                  <span className="ico">⚙</span>
+                  Settings
                 </Link>
-              ))}
-            </nav>
-            <div className="side-label">Account</div>
-            <nav className="nav">
-              <Link href="/profile">
-                <span className="ico">⚙</span>
-                Settings
-              </Link>
-              <Link href="/upcoming">
-                <span className="ico">ⓘ</span>
-                Help & support
-              </Link>
-            </nav>
-            <div className="side-bottom">
-              <strong>{preferAdmin ? "Keep the marketplace healthy." : "Make your next move."}</strong>
-              <p>
-                {preferAdmin
-                  ? "Review members, moderate briefs, and watch platform health from one desk."
-                  : "Build a stronger profile, find better opportunities and grow your creative business."}
-              </p>
-              <Link
-                href={preferAdmin ? "/admin?tab=users" : "/profile"}
-                className="btn btn-soft btn-small"
-              >
-                {preferAdmin ? "Review members ↗" : "Complete profile ↗"}
-              </Link>
+                <Link href="/upcoming">
+                  <span className="ico">ⓘ</span>
+                  Help & support
+                </Link>
+                <button
+                  type="button"
+                  className="nav-signout"
+                  onClick={async () => {
+                    await logout();
+                    router.replace("/");
+                  }}
+                >
+                  <span className="ico">⎋</span>
+                  Sign out
+                </button>
+              </nav>
+              <div className="side-bottom">
+                <strong>{preferAdmin ? "Keep the marketplace healthy." : "Make your next move."}</strong>
+                <p>
+                  {preferAdmin
+                    ? "Review members, moderate briefs, and watch platform health from one desk."
+                    : "Build a stronger profile, find better opportunities and grow your creative business."}
+                </p>
+                <Link
+                  href={preferAdmin ? "/admin?tab=users" : "/profile"}
+                  className="btn btn-soft btn-small"
+                >
+                  {preferAdmin ? "Review members ↗" : "Complete profile ↗"}
+                </Link>
+              </div>
             </div>
           </aside>
           <main className="main">{children}</main>
         </div>
+
+        <nav className="mobile-tabbar" aria-label="Primary">
+          {tabNav.map((item) => (
+            <Link
+              key={`tab-${item.label}-${item.href}`}
+              href={item.href}
+              className={isActive(pathname, item.href, search) ? "on" : undefined}
+              aria-current={isActive(pathname, item.href, search) ? "page" : undefined}
+            >
+              <span className="tab-ico" aria-hidden>
+                {item.ico}
+              </span>
+              <span className="tab-label">{item.label}</span>
+            </Link>
+          ))}
+        </nav>
       </div>
     </div>
+  );
+}
+
+export function AppNav({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<div className="pg-dash"><div className="app"><main className="main">{children}</main></div></div>}>
+      <AppNavInner>{children}</AppNavInner>
+    </Suspense>
   );
 }

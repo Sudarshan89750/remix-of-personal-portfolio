@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { Suspense, useState } from "react";
-import { openJoinModal } from "@/lib/join";
 import { setMode } from "@/lib/mode";
 import { HomeLoans } from "@/components/home-loans";
 import "@/app/creatohire-landing.css";
@@ -44,9 +43,9 @@ export function HomePage() {
           </nav>
           <div className="nav-actions">
             <Link href="/login">Log in</Link>
-            <button type="button" className="button" onClick={openJoinModal}>
+            <Link href="/signup" className="button">
               Sign up
-            </button>
+            </Link>
           </div>
           <button
             type="button"
@@ -394,9 +393,9 @@ export function HomePage() {
             </article>
           </div>
           <div style={{ marginTop: 30 }}>
-            <button type="button" className="button" onClick={openJoinModal}>
+            <Link className="button" href="/signup?type=business" onClick={() => setMode("business")}>
               Post a project <span className="arrow">→</span>
-            </button>
+            </Link>
           </div>
         </section>
 
@@ -506,9 +505,9 @@ export function HomePage() {
             <p>Find the creative talent you need — or find the brief that needs your talent.</p>
           </div>
           <div className="hero-actions">
-            <button type="button" className="button" onClick={openJoinModal}>
+            <Link className="button" href="/signup">
               Join PhotoGigs <span className="arrow">→</span>
-            </button>
+            </Link>
           </div>
         </section>
 
@@ -542,6 +541,15 @@ export function HomePage() {
             <span>Made for people who make things.</span>
           </div>
         </footer>
+      </div>
+
+      <div className="mobile-cta" role="navigation" aria-label="Quick actions">
+        <Link href="/login" className="button light">
+          Log in
+        </Link>
+        <Link href="/signup" className="button">
+          Join free <span className="arrow">→</span>
+        </Link>
       </div>
     </div>
   );

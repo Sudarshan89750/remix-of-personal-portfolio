@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { List, X } from "@phosphor-icons/react";
 import { useAuth } from "@/lib/auth-context";
-import { openJoinModal } from "@/lib/join";
 
 const MARKETING_LINKS = [
   { href: "/browse", label: "Find Work" },
@@ -78,14 +77,9 @@ export function Nav() {
             <Link href="/login" className="rf-nav-link nav-desktop-cta">
               Sign in
             </Link>
-            <button
-              type="button"
-              className="rf-btn-outline nav-desktop-cta"
-              id="openJoin"
-              onClick={openJoinModal}
-            >
+            <Link href="/signup" className="rf-btn-outline nav-desktop-cta" id="openJoin">
               Join — it&apos;s free
-            </button>
+            </Link>
           </>
         )}
 
@@ -120,9 +114,7 @@ export function Nav() {
           ) : (
             <>
               <Link href="/login">Sign in</Link>
-              <button type="button" onClick={openJoinModal}>
-                Join — it&apos;s free
-              </button>
+              <Link href="/signup">Join — it&apos;s free</Link>
             </>
           )}
         </div>

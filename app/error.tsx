@@ -8,7 +8,7 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <div style={{ padding: "80px 36px", maxWidth: 560 }}>
+    <div style={{ padding: "clamp(40px, 8vw, 80px) clamp(16px, 4vw, 36px)", maxWidth: 560 }}>
       <div className="micro" style={{ marginBottom: 14 }}>
         Error
       </div>

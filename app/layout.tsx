@@ -3,7 +3,6 @@ import { DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 import { SheetTransition } from "@/components/sheet-transition";
-import { JoinModal } from "@/components/join-modal";
 import { Shell } from "@/components/shell";
 import { SITE, siteUrl } from "@/lib/seo";
 
@@ -75,6 +74,7 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -86,7 +86,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="page-container">
             <Shell>{children}</Shell>
           </div>
-          <JoinModal />
         </AuthProvider>
       </body>
     </html>

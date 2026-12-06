@@ -95,7 +95,7 @@ export default async function TalentProfilePage({
   return (
     <div
       className={signedIn ? "app-page" : "hour-page"}
-      style={{ maxWidth: 960, padding: signedIn ? undefined : "56px 48px 120px" }}
+      style={{ maxWidth: 960, padding: signedIn ? undefined : "clamp(28px, 6vw, 56px) clamp(16px, 4vw, 48px) 96px" }}
     >
       <JsonLd
         data={{

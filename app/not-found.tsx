@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function NotFound() {
   return (
-    <div className="hour-page" style={{ minHeight: "70vh", padding: "80px 36px 120px", maxWidth: 720 }}>
+    <div className="hour-page" style={{ minHeight: "70vh", padding: "clamp(40px, 8vw, 80px) clamp(16px, 4vw, 36px) 96px", maxWidth: 720 }}>
       <div className="micro">404 · PhotoGigs · India</div>
       <h1
         style={{

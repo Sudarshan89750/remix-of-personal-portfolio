@@ -49,7 +49,7 @@ export function WorkspaceSwitch({
 
   useEffect(() => {
     if (!open) return;
-    const onDoc = (e: MouseEvent) => {
+    const onDoc = (e: MouseEvent | TouchEvent) => {
       if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
@@ -59,9 +59,11 @@ export function WorkspaceSwitch({
       }
     };
     document.addEventListener("mousedown", onDoc);
+    document.addEventListener("touchstart", onDoc, { passive: true });
     window.addEventListener("keydown", onKey);
     return () => {
       document.removeEventListener("mousedown", onDoc);
+      document.removeEventListener("touchstart", onDoc);
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -82,7 +84,10 @@ export function WorkspaceSwitch({
           className={`ws-dot${value === "business" ? " client" : value === "admin" ? " admin" : ""}`}
           aria-hidden="true"
         />
-        {current.label}
+        <span className="ws-label-full">{current.label}</span>
+        <span className="ws-label-short">
+          {value === "business" ? "Business" : value === "admin" ? "Admin" : "Talent"}
+        </span>
         <span className="ws-chevron" aria-hidden="true">
           ▾
         </span>

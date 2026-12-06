@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { Button, Input, FieldError, Spinner } from "@/components/ui";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -41,37 +42,53 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div
-      className="hour-page"
-      style={{ minHeight: "100vh", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0" }}
-    >
-      <div style={{ padding: "80px 48px", borderRight: "1px solid var(--color-line)" }}>
-        <Link href="/login" className="meta">
-          ← Sign in
-        </Link>
-        <h1 style={{ fontSize: "clamp(2rem, 4vw, 3rem)", marginTop: "32px" }}>New password</h1>
-        <p style={{ marginTop: "16px", color: "var(--color-soft)", maxWidth: "36ch" }}>
-          Pick a password you do not use anywhere else.
-        </p>
-      </div>
-      <div style={{ padding: "80px 48px" }}>
-        <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: 400 }}>
-          {error ? <p style={{ color: "var(--color-destructive)", fontSize: 13 }}>{error}</p> : null}
-          <label style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 12 }}>
-            New password
-            <input className="input-field" name="password" type="password" required autoComplete="new-password" />
-          </label>
-          <label style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 12 }}>
-            Repeat it
-            <input className="input-field" name="confirm" type="password" required autoComplete="new-password" />
-          </label>
-          <button type="submit" className="btn-join" disabled={busy}>
-            {busy ? "Saving…" : "Save password"}
-          </button>
-          <Link href="/forgot-password" className="meta">
-            Link expired? Send a new one
+    <div className="pg-auth">
+      <div className="pg-auth-shell">
+        <aside className="pg-auth-aside">
+          <Link href="/" className="pg-auth-brand" aria-label="PhotoGigs home">
+            <span className="pg-auth-mark" aria-hidden="true">
+              P
+            </span>
+            PhotoGigs
           </Link>
-        </form>
+          <h2>Choose a new password.</h2>
+          <p>Pick one you do not use anywhere else. You will sign back into your workspace after saving.</p>
+        </aside>
+
+        <div className="pg-auth-main">
+          <Link href="/login" className="pg-auth-back">
+            ← Back to sign in
+          </Link>
+          <p className="pg-auth-kicker">Account recovery</p>
+          <h1>New password</h1>
+          <p className="pg-auth-lead">Then continue to your board.</p>
+
+          <form onSubmit={onSubmit} className="pg-auth-form">
+            <FieldError>{error}</FieldError>
+            <Input
+              name="password"
+              label="New password"
+              type="password"
+              required
+              autoComplete="new-password"
+              placeholder="8 or more characters"
+            />
+            <Input
+              name="confirm"
+              label="Repeat it"
+              type="password"
+              required
+              autoComplete="new-password"
+              placeholder="Same password again"
+            />
+            <Button type="submit" variant="join" size="lg" fullWidth disabled={busy}>
+              {busy ? <Spinner /> : "Save password"}
+            </Button>
+            <p className="pg-auth-foot">
+              <Link href="/forgot-password">Link expired? Send a new one</Link>
+            </p>
+          </form>
+        </div>
       </div>
     </div>
   );

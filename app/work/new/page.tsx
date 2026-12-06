@@ -146,7 +146,7 @@ export default function NewWorkPage() {
             required
           />
         </label>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        <div className="stack-sm" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
           <label>
             <span className="meta">Category</span>
             <select
@@ -185,7 +185,7 @@ export default function NewWorkPage() {
           </label>
         </div>
         <DigitField label="Budget (INR)" value={budget} onChange={setBudget} />
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+        <div className="stack-sm" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
           <label>
             <span className="meta">City (optional)</span>
             <input
