@@ -1,18 +1,27 @@
 import { HomePage } from "@/components/home-page";
 import { JsonLd } from "@/components/json-ld";
-import { organizationJsonLd, pageMetadata, websiteJsonLd } from "@/lib/seo";
+import { FAQ_ITEMS } from "@/lib/faq";
+import {
+  faqPageJsonLd,
+  organizationJsonLd,
+  pageMetadata,
+  serviceJsonLd,
+  websiteJsonLd,
+} from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "PhotoGigs: post a job, hire a photographer.",
+  title: "PhotoGigs: hire creators, editors, and social managers.",
   description:
-    "PhotoGigs is a photographer directory and a job board in India. Post a brief, send a proposal, accept one. Public profiles can be read without an account.",
+    "PhotoGigs is a creator marketplace in India. Hire content creators, social media managers, editors, writers, and designers. Post a job, send a proposal, accept one. You pay each other off the site.",
   path: "/",
 });
 
 export default function Page() {
   return (
     <>
-      <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
+      <JsonLd
+        data={[organizationJsonLd(), websiteJsonLd(), serviceJsonLd(), faqPageJsonLd(FAQ_ITEMS)]}
+      />
       <HomePage />
     </>
   );

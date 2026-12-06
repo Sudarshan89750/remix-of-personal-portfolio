@@ -1,10 +1,8 @@
 "use client";
 
-import { ReactNode, Suspense } from "react";
+import { ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
 import { AppNav } from "@/components/app-nav";
-import { AdminShell } from "@/components/admin-shell";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 
@@ -22,21 +20,23 @@ const APP_PREFIXES = [
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { user } = useAuth();
-  const inApp =
-    !!user && APP_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
-  const isAdminOps = inApp && user?.role === "admin" && pathname.startsWith("/admin");
+  const isAppPath = APP_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
-  if (isAdminOps) {
-    return (
-      <Suspense fallback={<div className="admin-shell" style={{ minHeight: "60vh" }} />}>
-        <AdminShell>{children}</AdminShell>
-      </Suspense>
-    );
+  /* Same index.html chrome for talent, client, and admin workspaces */
+  if (isAppPath) {
+    return <AppNav>{children}</AppNav>;
   }
 
-  if (inApp) {
-    return <AppNav>{children}</AppNav>;
+  /* Landing + auth screens own their chrome */
+  if (
+    pathname === "/" ||
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password" ||
+    pathname === "/verify"
+  ) {
+    return <>{children}</>;
   }
 
   return (

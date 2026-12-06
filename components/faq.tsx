@@ -1,33 +1,7 @@
 "use client";
 
 import { useState } from "react";
-
-const ITEMS = [
-  {
-    question: "How does a job get filled?",
-    answer:
-      "You post the city, the date, and the budget. A photographer sends a price and a note. You accept one proposal.",
-  },
-  {
-    question: "Can I browse photographers without an account?",
-    answer:
-      "The public site is open. The directory list opens after you sign in. A link to one profile still loads without an account.",
-  },
-  {
-    question: "How is the job paid?",
-    answer:
-      "Notes on a job are live, so you can arrange the shoot. You pay each other the agreed price. Nothing is charged on this site.",
-  },
-  {
-    question: "What belongs in the brief?",
-    answer: "The shoot, the city, the date, and the budget. A clear brief is what a photographer prices.",
-  },
-  {
-    question: "Can I apply for a loan?",
-    answer:
-      "Yes. Gear, studio, assignment float, business, personal, wedding, and home requests are on the loans page. Filing one does not approve it or move any money.",
-  },
-] as const;
+import { FAQ_ITEMS } from "@/lib/faq";
 
 export function FAQ() {
   const [open, setOpen] = useState<number | null>(0);
@@ -42,7 +16,7 @@ export function FAQ() {
         </h2>
       </div>
       <div className="home-faq-list">
-        {ITEMS.map((item, index) => {
+        {FAQ_ITEMS.map((item, index) => {
           const expanded = open === index;
           return (
             <article className="home-faq-item" key={item.question}>

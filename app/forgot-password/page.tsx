@@ -4,6 +4,7 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { ApiError } from "@/lib/api";
+import { Button, Input, FieldError, Spinner } from "@/components/ui";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -31,41 +32,45 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div
-      className="hour-page"
-      style={{ minHeight: "100vh", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0" }}
-    >
-      <div style={{ padding: "80px 48px", borderRight: "1px solid var(--color-line)" }}>
-        <Link href="/login" className="meta">
-          ← Sign in
-        </Link>
-        <div className="micro" style={{ marginTop: "32px" }}>
-          Account recovery
-        </div>
-        <h1 style={{ fontSize: "clamp(2rem, 4vw, 3rem)", marginTop: "10px" }}>Reset password</h1>
-        <p style={{ marginTop: "16px", color: "var(--color-soft)", maxWidth: "36ch" }}>
-          Enter your email and we&apos;ll send a secure reset link.
-        </p>
-      </div>
-      <div style={{ padding: "80px 48px" }}>
-        <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 20, maxWidth: 400 }}>
-          {error ? <p style={{ color: "var(--color-destructive)", fontSize: 13 }}>{error}</p> : null}
-          {message ? <p style={{ color: "var(--color-soft)", fontSize: 13 }}>{message}</p> : null}
-          <label style={{ display: "flex", flexDirection: "column", gap: 8, fontSize: 12 }}>
-            Email
-            <input
-              className="input-field"
+    <div className="pg-auth">
+      <div className="pg-auth-shell">
+        <aside className="pg-auth-aside">
+          <Link href="/" className="pg-auth-brand" aria-label="PhotoGigs home">
+            <span className="pg-auth-mark" aria-hidden="true">
+              P
+            </span>
+            PhotoGigs
+          </Link>
+          <h2>Reset access to your account.</h2>
+          <p>We send a secure link to the email on your profile. No password changes without that step.</p>
+        </aside>
+
+        <div className="pg-auth-main">
+          <Link href="/login" className="pg-auth-back">
+            ← Back to sign in
+          </Link>
+          <p className="pg-auth-kicker">Account recovery</p>
+          <h1>Forgot password</h1>
+          <p className="pg-auth-lead">Enter your email and we&apos;ll send a reset link.</p>
+
+          <form onSubmit={onSubmit} className="pg-auth-form">
+            <FieldError>{error}</FieldError>
+            {message ? <p className="pg-auth-note">{message}</p> : null}
+            <Input
+              name="email"
+              label="Email"
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
+              placeholder="you@example.com"
             />
-          </label>
-          <button type="submit" className="btn-join" disabled={busy}>
-            {busy ? "Sending…" : "Send reset link"}
-          </button>
-        </form>
+            <Button type="submit" variant="join" size="lg" fullWidth disabled={busy}>
+              {busy ? <Spinner /> : "Send reset link"}
+            </Button>
+          </form>
+        </div>
       </div>
     </div>
   );

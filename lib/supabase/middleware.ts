@@ -20,6 +20,21 @@ export function supabaseConfigured(): boolean {
   );
 }
 
+const PUBLIC_SKIP_AUTH = [
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/reset-password",
+  "/about",
+  "/contact",
+  "/privacy",
+  "/terms",
+  "/upcoming",
+  "/business",
+  "/loans",
+  "/browse",
+];
+
 export async function updateSession(request: NextRequest) {
   const path = request.nextUrl.pathname;
 
@@ -33,7 +48,26 @@ export async function updateSession(request: NextRequest) {
 
   let response = NextResponse.next({ request });
 
-  if (!supabaseConfigured()) return response;
+  /* Fail closed: never leave /admin open when Supabase env is missing */
+  if (!supabaseConfigured()) {
+    if (path.startsWith("/admin")) {
+      const login = request.nextUrl.clone();
+      login.pathname = "/login";
+      login.searchParams.set("next", "/admin");
+      return NextResponse.redirect(login);
+    }
+    return response;
+  }
+
+  // Skip Supabase session work on public auth/marketing pages that do not need a gate.
+  const skipAuthWork =
+    path === "/" ||
+    PUBLIC_SKIP_AUTH.some((p) => path === p || path.startsWith(`${p}/`)) ||
+    path === "/robots.txt" ||
+    path === "/sitemap.xml" ||
+    path === "/llms.txt" ||
+    path.startsWith("/api/");
+  if (skipAuthWork) return response;
 
   try {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;

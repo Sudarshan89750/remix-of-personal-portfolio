@@ -8,10 +8,9 @@ import { useAuth } from "@/lib/auth-context";
 import { openJoinModal } from "@/lib/join";
 
 const MARKETING_LINKS = [
-  { href: "/work", label: "Find Work" },
-  { href: "/#talent", label: "For Talent" },
+  { href: "/browse", label: "Find Work" },
+  { href: "/#talent", label: "For Creators" },
   { href: "/#business", label: "For Business" },
-  { href: "/loans", label: "Loans" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
@@ -25,7 +24,7 @@ export function Nav() {
   const menuBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 35);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -47,53 +46,45 @@ export function Nav() {
   }, [mobileOpen]);
 
   return (
-    <header
-      className={`nav ${scrolled ? "scrolled" : ""}`}
-      style={{
-        height: 76,
-        padding: "0 32px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        borderBottom: "1px solid var(--color-line)",
-        position: "sticky",
-        top: 0,
-        zIndex: 50,
-        background: "var(--color-paper)",
-      }}
-    >
-      <Link href="/" className="logo" aria-label="PhotoGigs Home">
-        Photo<em>Gigs</em>
+    <header className={`nav nav-rf ${scrolled ? "scrolled" : ""}`}>
+      <Link href="/" className="rf-brand" aria-label="PhotoGigs Home">
+        <span className="rf-mark" aria-hidden="true" />
+        <span className="rf-brand-text">PhotoGigs</span>
       </Link>
 
-      <nav className="nav-center" style={{ display: "flex", alignItems: "center", gap: 30 }}>
+      <nav className="nav-center rf-nav-center" aria-label="Primary">
         {MARKETING_LINKS.map((link) => (
-          <Link key={link.href} href={link.href} className="nav-link">
+          <Link key={link.href} href={link.href} className="rf-nav-link">
             {link.label}
           </Link>
         ))}
       </nav>
 
-      <div className="nav-right" style={{ display: "flex", alignItems: "center", gap: 30 }}>
+      <div className="nav-right rf-nav-right">
         {user ? (
           <>
-            <Link href="/dashboard" className="nav-link nav-desktop-cta">
+            <Link href="/dashboard" className="rf-nav-link nav-desktop-cta">
               Dashboard
             </Link>
-            <button type="button" className="sign-in btn-signin nav-desktop-cta" onClick={() => logout()}>
+            <button type="button" className="rf-nav-link nav-desktop-cta" onClick={() => logout()}>
               Sign out
             </button>
-            <Link href="/profile" className="join-button btn-join nav-desktop-cta">
+            <Link href="/profile" className="rf-btn-outline nav-desktop-cta">
               Profile
             </Link>
           </>
         ) : (
           <>
-            <Link href="/login" className="sign-in btn-signin nav-desktop-cta">
+            <Link href="/login" className="rf-nav-link nav-desktop-cta">
               Sign in
             </Link>
-            <button type="button" className="join-button btn-join nav-desktop-cta" id="openJoin" onClick={openJoinModal}>
-              Join PhotoGigs
+            <button
+              type="button"
+              className="rf-btn-outline nav-desktop-cta"
+              id="openJoin"
+              onClick={openJoinModal}
+            >
+              Join — it&apos;s free
             </button>
           </>
         )}
@@ -112,28 +103,25 @@ export function Nav() {
       </div>
 
       {mobileOpen ? (
-        <div
-          id={menuId}
-          className="nav-mobile-panel"
-          role="navigation"
-          aria-label="Mobile"
-        >
+        <div className="nav-mobile-panel" id={menuId}>
           {MARKETING_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className="nav-link" style={{ fontSize: 14, minHeight: 44, display: "flex", alignItems: "center" }}>
+            <Link key={link.href} href={link.href} className="rf-nav-link">
               {link.label}
             </Link>
           ))}
           {user ? (
-            <Link href="/dashboard" className="nav-link" style={{ fontSize: 14, minHeight: 44, display: "flex", alignItems: "center" }}>
-              Dashboard
-            </Link>
+            <>
+              <Link href="/dashboard">Dashboard</Link>
+              <Link href="/profile">Profile</Link>
+              <button type="button" onClick={() => logout()}>
+                Sign out
+              </button>
+            </>
           ) : (
             <>
-              <Link href="/login" className="nav-link" style={{ fontSize: 14, minHeight: 44, display: "flex", alignItems: "center" }}>
-                Sign in
-              </Link>
-              <button type="button" className="join-button btn-join" onClick={openJoinModal}>
-                Join PhotoGigs
+              <Link href="/login">Sign in</Link>
+              <button type="button" onClick={openJoinModal}>
+                Join — it&apos;s free
               </button>
             </>
           )}

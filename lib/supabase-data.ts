@@ -4,8 +4,10 @@ import { createClient } from "@/lib/supabase/client";
 import { loanBySlug, loanRequestError, type LoanSlug } from "@/lib/loans";
 import type {
   Job,
+  JobCategoryRecord,
   JobMessage,
   JobReview,
+  JobSubcategoryRecord,
   ListResult,
   Me,
   MembershipPlan,
@@ -13,6 +15,7 @@ import type {
   Proposal,
   PublicProfile,
 } from "./types";
+import { slugifyLabel } from "./categories";
 
 function listOf<T>(items: T[]): ListResult<T> {
   return { items, total: items.length, page: 1, totalPages: 1 };
@@ -30,6 +33,7 @@ function mapJob(row: Record<string, unknown>): Job {
     title: String(row.title ?? ""),
     description: String(row.description ?? ""),
     category: String(row.category ?? "Creative"),
+    subcategory: row.subcategory ? String(row.subcategory) : undefined,
     budget: Number(row.budget ?? 0),
     city: (row.city as string) ?? undefined,
     status: String(row.status ?? "open"),
@@ -73,18 +77,54 @@ function mapMe(row: Record<string, unknown>, email: string): Me {
   };
 }
 
+const JOB_LIST_COLS =
+  "id, client_id, freelancer_id, title, description, category, subcategory, budget, city, status, created_at, event_date, duration, image_urls, expires_at";
+
+async function sessionUserId(): Promise<string | null> {
+  const supabase = createClient();
+  const { data } = await supabase.auth.getSession();
+  if (data.session?.user?.id) return data.session.user.id;
+  const { data: auth } = await supabase.auth.getUser();
+  return auth.user?.id ?? null;
+}
+
+/** Jobs.client_id FK → profiles.id. Auth can look signed-in before the profile row exists. */
+async function ensureOwnProfile(uid: string): Promise<void> {
+  const supabase = createClient();
+  const { data: existing } = await supabase.from("profiles").select("id").eq("id", uid).maybeSingle();
+  if (existing) return;
+  const { data: auth } = await supabase.auth.getUser();
+  const user = auth.user;
+  if (!user || user.id !== uid) throw new Error("Not signed in");
+  const { error } = await supabase.from("profiles").insert({
+    id: uid,
+    email: user.email ?? "",
+    first_name: String(user.user_metadata?.first_name ?? "Member"),
+    last_name: String(user.user_metadata?.last_name ?? ""),
+  });
+  if (error && !/duplicate|unique/i.test(error.message)) {
+    throw new Error(error.message);
+  }
+}
+
 export async function sbListJobs(params?: {
   limit?: number;
   status?: string;
   category?: string;
+  subcategory?: string;
   q?: string;
 }): Promise<ListResult<Job>> {
   const supabase = createClient();
-  let q = supabase.from("jobs").select("*").order("created_at", { ascending: false });
+  let q = supabase.from("jobs").select(JOB_LIST_COLS).order("created_at", { ascending: false });
   if (params?.status) q = q.eq("status", params.status);
   if (params?.category) q = q.eq("category", params.category);
+  if (params?.subcategory) q = q.eq("subcategory", params.subcategory);
   const term = params?.q?.replace(/[%*,().{}\\]/g, "").trim();
-  if (term) q = q.or(`title.ilike.%${term}%,city.ilike.%${term}%`);
+  if (term) {
+    q = q.or(`title.ilike.%${term}%,city.ilike.%${term}%`);
+  } else if (params?.status === "open") {
+    q = q.or("expires_at.is.null,expires_at.gt.now()");
+  }
   q = q.limit(params?.limit ?? 50);
   const { data, error } = await q;
   if (error) throw new Error(error.message);
@@ -95,7 +135,7 @@ export async function sbListJobs(params?: {
 
 export async function sbGetJob(id: string): Promise<Job> {
   const supabase = createClient();
-  const { data, error } = await supabase.from("jobs").select("*").eq("id", id).single();
+  const { data, error } = await supabase.from("jobs").select(JOB_LIST_COLS).eq("id", id).single();
   if (error) throw new Error(error.message);
   return mapJob(data as Record<string, unknown>);
 }
@@ -104,6 +144,7 @@ export async function sbCreateJob(body: {
   title: string;
   description: string;
   category: string;
+  subcategory?: string;
   budget: number;
   city?: string;
   eventDate?: string;
@@ -112,8 +153,9 @@ export async function sbCreateJob(body: {
   expiresAt?: string;
 }): Promise<Job> {
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) throw new Error("Not signed in");
+  const uid = await sessionUserId();
+  if (!uid) throw new Error("Not signed in");
+  await ensureOwnProfile(uid);
   const images = body.imageUrls ?? [];
   if (images.length > 4) throw new Error("A brief can carry up to 4 images.");
   for (const url of images) {
@@ -138,10 +180,11 @@ export async function sbCreateJob(body: {
   const { data, error } = await supabase
     .from("jobs")
     .insert({
-      client_id: auth.user.id,
+      client_id: uid,
       title: body.title,
       description: body.description,
       category: body.category,
+      subcategory: body.subcategory?.trim() || null,
       budget: body.budget,
       city: body.city ?? null,
       event_date: body.eventDate ?? null,
@@ -150,7 +193,7 @@ export async function sbCreateJob(body: {
       expires_at: expiresAt,
       status: "open",
     })
-    .select("*")
+    .select(JOB_LIST_COLS)
     .single();
   if (error) throw new Error(error.message);
   return mapJob(data as Record<string, unknown>);
@@ -158,12 +201,12 @@ export async function sbCreateJob(body: {
 
 export async function sbMyPosted(): Promise<ListResult<Job>> {
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return listOf<Job>([]);
+  const uid = await sessionUserId();
+  if (!uid) return listOf<Job>([]);
   const { data, error } = await supabase
     .from("jobs")
-    .select("*")
-    .eq("client_id", auth.user.id)
+    .select(JOB_LIST_COLS)
+    .eq("client_id", uid)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return listOf((data ?? []).map((r) => mapJob(r as Record<string, unknown>)));
@@ -171,12 +214,12 @@ export async function sbMyPosted(): Promise<ListResult<Job>> {
 
 export async function sbMyAssigned(): Promise<ListResult<Job>> {
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return listOf<Job>([]);
+  const uid = await sessionUserId();
+  if (!uid) return listOf<Job>([]);
   const { data, error } = await supabase
     .from("jobs")
-    .select("*")
-    .eq("freelancer_id", auth.user.id)
+    .select(JOB_LIST_COLS)
+    .eq("freelancer_id", uid)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return listOf((data ?? []).map((r) => mapJob(r as Record<string, unknown>)));
@@ -188,7 +231,7 @@ export async function sbSetJobStatus(id: string, status: "open" | "assigned" | "
     .from("jobs")
     .update({ status })
     .eq("id", id)
-    .select("*")
+    .select(JOB_LIST_COLS)
     .single();
   if (error) throw new Error(error.message);
   return mapJob(data as Record<string, unknown>);
@@ -214,13 +257,13 @@ export async function sbCreateProposal(body: {
   estimatedDuration?: string;
 }): Promise<Proposal> {
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) throw new Error("Not signed in");
+  const uid = await sessionUserId();
+  if (!uid) throw new Error("Not signed in");
   const { data, error } = await supabase
     .from("proposals")
     .insert({
       job_id: body.jobId,
-      freelancer_id: auth.user.id,
+      freelancer_id: uid,
       cover_letter: body.coverLetter,
       proposed_price: body.proposedPrice,
       estimated_duration: body.estimatedDuration ?? null,
@@ -246,17 +289,27 @@ export async function sbProposalsForJob(jobId: string): Promise<Proposal[]> {
   return (data ?? []).map((r) => mapProposal(r as Record<string, unknown>));
 }
 
-export async function sbMyProposals(): Promise<Proposal[]> {
+export type ProposalWithJob = Proposal & { jobTitle?: string; jobCity?: string };
+
+export async function sbMyProposals(): Promise<ProposalWithJob[]> {
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return [];
+  const uid = await sessionUserId();
+  if (!uid) return [];
   const { data, error } = await supabase
     .from("proposals")
-    .select("*")
-    .eq("freelancer_id", auth.user.id)
+    .select("id, job_id, freelancer_id, cover_letter, proposed_price, estimated_duration, status, created_at, jobs(title, city)")
+    .eq("freelancer_id", uid)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
-  return (data ?? []).map((r) => mapProposal(r as Record<string, unknown>));
+  return (data ?? []).map((r) => {
+    const row = r as Record<string, unknown> & { jobs?: { title?: string; city?: string } | null };
+    const base = mapProposal(row);
+    return {
+      ...base,
+      jobTitle: row.jobs?.title ? String(row.jobs.title) : undefined,
+      jobCity: row.jobs?.city ? String(row.jobs.city) : undefined,
+    };
+  });
 }
 
 export async function sbAcceptProposal(id: string): Promise<Job> {
@@ -292,8 +345,8 @@ export async function sbWithdrawProposal(id: string): Promise<Proposal> {
 
 export async function sbUpdateProfile(patch: Record<string, unknown>): Promise<Me> {
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) throw new Error("Not signed in");
+  const uid = await sessionUserId();
+  if (!uid) throw new Error("Not signed in");
   const row: Record<string, unknown> = {};
   if (patch.first_name != null || patch.firstName != null)
     row.first_name = patch.first_name ?? patch.firstName;
@@ -311,14 +364,12 @@ export async function sbUpdateProfile(patch: Record<string, unknown>): Promise<M
   if (patch.availability_status != null || patch.availabilityStatus != null)
     row.availability_status = patch.availability_status ?? patch.availabilityStatus;
 
-  const { data, error } = await supabase
-    .from("profiles")
-    .update(row)
-    .eq("id", auth.user.id)
-    .select(PROFILE_PUBLIC_COLS)
-    .single();
+  const [{ data, error }, sess] = await Promise.all([
+    supabase.from("profiles").update(row).eq("id", uid).select(PROFILE_PUBLIC_COLS).single(),
+    supabase.auth.getSession(),
+  ]);
   if (error) throw new Error(error.message);
-  return mapMe(data as Record<string, unknown>, auth.user.email ?? "");
+  return mapMe(data as Record<string, unknown>, sess.data.session?.user?.email ?? "");
 }
 
 export async function sbGetProfile(id: string): Promise<PublicProfile> {
@@ -335,18 +386,19 @@ export async function sbGetProfile(id: string): Promise<PublicProfile> {
 
 export async function sbGetMe(): Promise<Me> {
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) throw new Error("Not signed in");
+  const { data: sess } = await supabase.auth.getSession();
+  const authUser = sess.session?.user;
+  if (!authUser) throw new Error("Not signed in");
   const { data, error } = await supabase
     .from("profiles")
     .select(PROFILE_PUBLIC_COLS)
-    .eq("id", auth.user.id)
+    .eq("id", authUser.id)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) {
     return {
-      id: auth.user.id,
-      email: auth.user.email ?? "",
+      id: authUser.id,
+      email: authUser.email ?? "",
       first_name: "",
       last_name: "",
       status: "approved",
@@ -354,7 +406,7 @@ export async function sbGetMe(): Promise<Me> {
       membership_tier: "free",
     };
   }
-  return mapMe(data as Record<string, unknown>, auth.user.email ?? "");
+  return mapMe(data as Record<string, unknown>, authUser.email ?? "");
 }
 
 export async function sbDirectory(params?: {
@@ -384,16 +436,19 @@ export async function sbDirectory(params?: {
 
 export async function sbAdminStats(): Promise<Record<string, number>> {
   const supabase = createClient();
-  const [talent, jobs, open] = await Promise.all([
+  const [members, talent, jobs, open, pending] = await Promise.all([
+    supabase.from("profiles").select("id", { count: "exact", head: true }),
     supabase.from("profiles").select("id", { count: "exact", head: true }).eq("role", "talent"),
     supabase.from("jobs").select("id", { count: "exact", head: true }),
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "open"),
+    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("status", "pending"),
   ]);
   return {
     talent: talent.count ?? 0,
-    users: talent.count ?? 0,
+    users: members.count ?? 0,
     briefs: open.count ?? 0,
     jobs: jobs.count ?? 0,
+    pending: pending.count ?? 0,
     bookings: 0,
     gmv: 0,
     revenue: 0,
@@ -416,6 +471,184 @@ export async function sbAdminSetStatus(id: string, status: "approved" | "blocked
   return { ok: true as const };
 }
 
+function mapSubcategory(row: Record<string, unknown>): JobSubcategoryRecord {
+  return {
+    id: String(row.id),
+    categoryId: String(row.category_id),
+    name: String(row.name ?? ""),
+    slug: String(row.slug ?? ""),
+    sortOrder: Number(row.sort_order ?? 0),
+    isActive: row.is_active !== false,
+  };
+}
+
+function mapCategory(
+  row: Record<string, unknown>,
+  subs: JobSubcategoryRecord[] = []
+): JobCategoryRecord {
+  return {
+    id: String(row.id),
+    name: String(row.name ?? ""),
+    slug: String(row.slug ?? ""),
+    sortOrder: Number(row.sort_order ?? 0),
+    isActive: row.is_active !== false,
+    subcategories: subs,
+  };
+}
+
+export async function sbListCategories(opts?: {
+  includeInactive?: boolean;
+}): Promise<JobCategoryRecord[]> {
+  const supabase = createClient();
+  let catQuery = supabase
+    .from("job_categories")
+    .select("id, name, slug, sort_order, is_active, created_at")
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
+  if (!opts?.includeInactive) catQuery = catQuery.eq("is_active", true);
+
+  let subQuery = supabase
+    .from("job_subcategories")
+    .select("id, category_id, name, slug, sort_order, is_active, created_at")
+    .order("sort_order", { ascending: true })
+    .order("name", { ascending: true });
+  if (!opts?.includeInactive) subQuery = subQuery.eq("is_active", true);
+
+  const [cats, subs] = await Promise.all([catQuery, subQuery]);
+  if (cats.error) throw new Error(cats.error.message);
+  if (subs.error) throw new Error(subs.error.message);
+
+  const byCat = new Map<string, JobSubcategoryRecord[]>();
+  for (const row of subs.data ?? []) {
+    const mapped = mapSubcategory(row as Record<string, unknown>);
+    const list = byCat.get(mapped.categoryId) ?? [];
+    list.push(mapped);
+    byCat.set(mapped.categoryId, list);
+  }
+
+  return (cats.data ?? []).map((row) => {
+    const mapped = mapCategory(row as Record<string, unknown>);
+    return { ...mapped, subcategories: byCat.get(mapped.id) ?? [] };
+  });
+}
+
+export async function sbCreateCategory(name: string): Promise<JobCategoryRecord> {
+  const supabase = createClient();
+  const trimmed = name.trim();
+  if (!trimmed) throw new Error("Category name is required.");
+  const { data: maxRow } = await supabase
+    .from("job_categories")
+    .select("sort_order")
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const sortOrder = Number(maxRow?.sort_order ?? 0) + 10;
+  const { data, error } = await supabase
+    .from("job_categories")
+    .insert({
+      name: trimmed,
+      slug: slugifyLabel(trimmed),
+      sort_order: sortOrder,
+      is_active: true,
+    })
+    .select("id, name, slug, sort_order, is_active")
+    .single();
+  if (error) throw new Error(error.message);
+  return mapCategory(data as Record<string, unknown>, []);
+}
+
+export async function sbUpdateCategory(
+  id: string,
+  patch: { name?: string; isActive?: boolean; sortOrder?: number }
+): Promise<JobCategoryRecord> {
+  const supabase = createClient();
+  const body: Record<string, unknown> = {};
+  if (patch.name != null) {
+    const trimmed = patch.name.trim();
+    if (!trimmed) throw new Error("Category name is required.");
+    body.name = trimmed;
+    body.slug = slugifyLabel(trimmed);
+  }
+  if (patch.isActive != null) body.is_active = patch.isActive;
+  if (patch.sortOrder != null) body.sort_order = patch.sortOrder;
+  const { data, error } = await supabase
+    .from("job_categories")
+    .update(body)
+    .eq("id", id)
+    .select("id, name, slug, sort_order, is_active")
+    .single();
+  if (error) throw new Error(error.message);
+  return mapCategory(data as Record<string, unknown>, []);
+}
+
+export async function sbDeleteCategory(id: string): Promise<{ ok: true }> {
+  const supabase = createClient();
+  const { error } = await supabase.from("job_categories").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  return { ok: true };
+}
+
+export async function sbCreateSubcategory(
+  categoryId: string,
+  name: string
+): Promise<JobSubcategoryRecord> {
+  const supabase = createClient();
+  const trimmed = name.trim();
+  if (!trimmed) throw new Error("Subcategory name is required.");
+  const { data: maxRow } = await supabase
+    .from("job_subcategories")
+    .select("sort_order")
+    .eq("category_id", categoryId)
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const sortOrder = Number(maxRow?.sort_order ?? 0) + 10;
+  const { data, error } = await supabase
+    .from("job_subcategories")
+    .insert({
+      category_id: categoryId,
+      name: trimmed,
+      slug: slugifyLabel(trimmed),
+      sort_order: sortOrder,
+      is_active: true,
+    })
+    .select("id, category_id, name, slug, sort_order, is_active")
+    .single();
+  if (error) throw new Error(error.message);
+  return mapSubcategory(data as Record<string, unknown>);
+}
+
+export async function sbUpdateSubcategory(
+  id: string,
+  patch: { name?: string; isActive?: boolean; sortOrder?: number }
+): Promise<JobSubcategoryRecord> {
+  const supabase = createClient();
+  const body: Record<string, unknown> = {};
+  if (patch.name != null) {
+    const trimmed = patch.name.trim();
+    if (!trimmed) throw new Error("Subcategory name is required.");
+    body.name = trimmed;
+    body.slug = slugifyLabel(trimmed);
+  }
+  if (patch.isActive != null) body.is_active = patch.isActive;
+  if (patch.sortOrder != null) body.sort_order = patch.sortOrder;
+  const { data, error } = await supabase
+    .from("job_subcategories")
+    .update(body)
+    .eq("id", id)
+    .select("id, category_id, name, slug, sort_order, is_active")
+    .single();
+  if (error) throw new Error(error.message);
+  return mapSubcategory(data as Record<string, unknown>);
+}
+
+export async function sbDeleteSubcategory(id: string): Promise<{ ok: true }> {
+  const supabase = createClient();
+  const { error } = await supabase.from("job_subcategories").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+  return { ok: true };
+}
+
 function mapNotification(row: Record<string, unknown>): Notification {
   return {
     _id: String(row.id),
@@ -434,12 +667,12 @@ export async function sbListNotifications(params?: {
   unreadOnly?: boolean;
 }): Promise<ListResult<Notification>> {
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return listOf<Notification>([]);
+  const uid = await sessionUserId();
+  if (!uid) return listOf<Notification>([]);
   let q = supabase
     .from("notifications")
     .select("*")
-    .eq("user_id", auth.user.id)
+    .eq("user_id", uid)
     .order("created_at", { ascending: false })
     .limit(params?.limit ?? 50);
   if (params?.unreadOnly) q = q.eq("is_read", false);
@@ -450,12 +683,12 @@ export async function sbListNotifications(params?: {
 
 export async function sbUnreadCount(): Promise<number> {
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return 0;
+  const uid = await sessionUserId();
+  if (!uid) return 0;
   const { count, error } = await supabase
     .from("notifications")
     .select("id", { count: "exact", head: true })
-    .eq("user_id", auth.user.id)
+    .eq("user_id", uid)
     .eq("is_read", false);
   if (error) throw new Error(error.message);
   return count ?? 0;
@@ -473,12 +706,12 @@ export async function sbMarkNotificationRead(id: string) {
 
 export async function sbMarkAllNotificationsRead() {
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) throw new Error("Not signed in");
+  const uid = await sessionUserId();
+  if (!uid) throw new Error("Not signed in");
   const { error } = await supabase
     .from("notifications")
     .update({ is_read: true })
-    .eq("user_id", auth.user.id)
+    .eq("user_id", uid)
     .eq("is_read", false);
   if (error) throw new Error(error.message);
   return { ok: true as const };
@@ -518,12 +751,12 @@ export type LoanApplication = {
 
 export async function sbMyLoans(): Promise<LoanApplication[]> {
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return [];
+  const uid = await sessionUserId();
+  if (!uid) return [];
   const { data, error } = await supabase
     .from("loan_applications")
     .select("id, product, amount, tenure_months, city, purpose, status, created_at")
-    .eq("applicant_id", auth.user.id)
+    .eq("applicant_id", uid)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return (data ?? []).map((row) => ({
@@ -550,10 +783,10 @@ export async function sbCreateLoanApplication(body: {
   const problem = loanRequestError(product, body);
   if (problem) throw new Error(problem);
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) throw new Error("Not signed in");
+  const uid = await sessionUserId();
+  if (!uid) throw new Error("Not signed in");
   const { error } = await supabase.from("loan_applications").insert({
-    applicant_id: auth.user.id,
+    applicant_id: uid,
     product: body.product,
     amount: body.amount,
     tenure_months: body.tenureMonths,
@@ -585,11 +818,11 @@ export async function sbSendJobMessage(jobId: string, body: string): Promise<voi
   const text = body.trim();
   if (text.length < 1 || text.length > 2000) throw new Error("Write a short note.");
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) throw new Error("Not signed in");
+  const uid = await sessionUserId();
+  if (!uid) throw new Error("Not signed in");
   const { error } = await supabase.from("job_messages").insert({
     job_id: jobId,
-    sender_id: auth.user.id,
+    sender_id: uid,
     body: text,
   });
   if (error) throw new Error(error.message);
@@ -606,12 +839,12 @@ export async function sbInviteTalent(jobId: string, talentId: string): Promise<v
 
 export async function sbMyInvites(): Promise<Job[]> {
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return [];
+  const uid = await sessionUserId();
+  if (!uid) return [];
   const { data, error } = await supabase
     .from("job_invites")
     .select("job_id")
-    .eq("talent_id", auth.user.id)
+    .eq("talent_id", uid)
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   const ids = (data ?? []).map((row) => String(row.job_id));
@@ -638,13 +871,13 @@ export async function sbListReviews(subjectId: string): Promise<JobReview[]> {
 
 export async function sbMyReview(jobId: string): Promise<JobReview | null> {
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) return null;
+  const uid = await sessionUserId();
+  if (!uid) return null;
   const { data, error } = await supabase
     .from("job_reviews")
     .select("id, job_id, author_id, subject_id, rating, body, created_at")
     .eq("job_id", jobId)
-    .eq("author_id", auth.user.id)
+    .eq("author_id", uid)
     .maybeSingle();
   if (error) throw new Error(error.message);
   return data ? mapReview(data as Record<string, unknown>) : null;
@@ -662,11 +895,11 @@ export async function sbCreateReview(body: {
   const note = body.note.trim();
   if (note.length > 500) throw new Error("Keep the note under 500 characters.");
   const supabase = createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) throw new Error("Not signed in");
+  const uid = await sessionUserId();
+  if (!uid) throw new Error("Not signed in");
   const { error } = await supabase.from("job_reviews").insert({
     job_id: body.jobId,
-    author_id: auth.user.id,
+    author_id: uid,
     subject_id: body.subjectId,
     rating: body.rating,
     body: note,

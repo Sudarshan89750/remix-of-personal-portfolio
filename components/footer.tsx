@@ -3,9 +3,7 @@ import Link from "next/link";
 export function Footer() {
   return (
     <footer className="footer">
-      <div className="footer-logo">
-        Photo<em>Gigs</em>
-      </div>
+      <div className="footer-logo">PhotoGigs</div>
 
       <nav className="footer-links" aria-label="Footer navigation">
         <Link href="/upcoming" className="footer-link flip-link">
@@ -24,7 +22,7 @@ export function Footer() {
           <span className="flip-face">About</span>
           <span className="flip-face flip-back" aria-hidden="true">The story</span>
         </Link>
-        <Link href="/work" className="footer-link flip-link">
+        <Link href="/browse" className="footer-link flip-link">
           <span className="flip-face">Work</span>
           <span className="flip-face flip-back" aria-hidden="true">The board</span>
         </Link>

@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "PhotoGigs. Post a job. Hire a photographer.";
+export const alt = "PhotoGigs. Post the brief. Hire the creator.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -14,43 +14,80 @@ export default function TwitterImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#F4F1E9",
-          color: "#141413",
+          background: "#f5f6f3",
+          color: "#151815",
           padding: "64px 72px",
-          fontFamily: "Georgia, serif",
+          fontFamily: "ui-sans-serif, system-ui, sans-serif",
         }}
       >
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
-            fontSize: 22,
-            letterSpacing: 4,
-            textTransform: "uppercase",
-            color: "#6F6B64",
+            alignItems: "center",
+            fontSize: 20,
+            fontWeight: 600,
+            color: "#7c837d",
           }}
         >
-          <span>PhotoGigs</span>
-          <span>Mumbai / India</span>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          <div style={{ fontSize: 88, lineHeight: 0.9, letterSpacing: -3, maxWidth: 900 }}>
-            Work. When you want.
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div
+              style={{
+                width: 36,
+                height: 36,
+                borderRadius: 11,
+                background: "#174e43",
+                color: "#fff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontFamily: "Georgia, serif",
+                fontSize: 20,
+              }}
+            >
+              P
+            </div>
+            <span style={{ color: "#151815", fontWeight: 700 }}>PhotoGigs</span>
           </div>
-          <div style={{ fontSize: 28, color: "#6F6B64", maxWidth: 720, fontFamily: "sans-serif" }}>
-            Talent network for creators & businesses outside the nine-to-five.
+          <span>Creator hiring · India</span>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <div
+            style={{
+              fontSize: 72,
+              lineHeight: 1.02,
+              letterSpacing: -2.5,
+              maxWidth: 920,
+              fontWeight: 650,
+            }}
+          >
+            Post the brief. Hire the creator.
+          </div>
+          <div style={{ fontSize: 26, color: "#7c837d", maxWidth: 720, fontWeight: 400 }}>
+            Content creators, social managers, editors, writers, and designers — budget and city first.
           </div>
         </div>
         <div
           style={{
             display: "flex",
-            fontSize: 20,
-            letterSpacing: 2,
-            textTransform: "uppercase",
-            color: "#6F6B64",
+            alignItems: "center",
+            gap: 12,
+            fontSize: 18,
+            fontWeight: 600,
+            color: "#151815",
           }}
         >
-          photogigs · hire · propose · assign
+          <span
+            style={{
+              background: "#174e43",
+              color: "#f7faf7",
+              padding: "8px 16px",
+              borderRadius: 999,
+            }}
+          >
+            Join
+          </span>
+          <span style={{ color: "#7c837d", fontWeight: 500 }}>photogigs · brief · propose · hire</span>
         </div>
       </div>
     ),

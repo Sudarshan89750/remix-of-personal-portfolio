@@ -37,6 +37,24 @@ export type Me = PublicProfile & {
 
 export type Tokens = { accessToken: string; refreshToken: string };
 
+export type JobCategoryRecord = {
+  id: string;
+  name: string;
+  slug: string;
+  sortOrder: number;
+  isActive: boolean;
+  subcategories: JobSubcategoryRecord[];
+};
+
+export type JobSubcategoryRecord = {
+  id: string;
+  categoryId: string;
+  name: string;
+  slug: string;
+  sortOrder: number;
+  isActive: boolean;
+};
+
 export type Job = {
   _id: string;
   clientId: string;
@@ -44,6 +62,7 @@ export type Job = {
   title: string;
   description: string;
   category: string;
+  subcategory?: string;
   budget: number;
   city?: string;
   state?: string;
@@ -68,6 +87,8 @@ export type Proposal = {
   portfolioLinks?: string[];
   status: "pending" | "accepted" | "rejected" | "withdrawn";
   createdAt: string;
+  jobTitle?: string;
+  jobCity?: string;
 };
 
 export type MarketplaceListing = {

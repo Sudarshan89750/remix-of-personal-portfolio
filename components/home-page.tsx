@@ -1,879 +1,548 @@
 "use client";
 
 import Link from "next/link";
-import { HomeScroll } from "@/components/home-scroll";
-import { FAQ } from "@/components/faq";
-import { ScrollLetters } from "@/components/scroll-letters";
-import { VelocityMarquee } from "@/components/velocity-marquee";
+import { Suspense, useState } from "react";
 import { openJoinModal } from "@/lib/join";
-import { JOB_CATEGORIES } from "@/lib/categories";
-import { LOANS } from "@/lib/loans";
 import { setMode } from "@/lib/mode";
-
-const categories: string[] = [...JOB_CATEGORIES];
-
-const workTypes = [
-  {
-    number: "01",
-    name: "Campaigns",
-    description: "Brand / Social / Content",
-  },
-  {
-    number: "02",
-    name: "Events",
-    description: "Hosts / Staff / Experiences",
-  },
-  {
-    number: "03",
-    name: "Hospitality",
-    description: "Hotels / Restaurants / Service",
-  },
-  {
-    number: "04",
-    name: "Retail",
-    description: "Stores / Launches / Brand",
-  },
-  {
-    number: "05",
-    name: "Creative",
-    description: "Portraits / Editorial / Sets",
-  },
-];
-
-const IMG = (id: string, w = 1800) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=92`;
+import { HomeLoans } from "@/components/home-loans";
+import "@/app/creatohire-landing.css";
 
 export function HomePage() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
-    <HomeScroll>
-      {/* ─── HERO ─────────────────────────────────────────────────── */}
-      <section
-        className="hero"
-        style={{
-          minHeight: "calc(100vh - 89px)",
-          display: "grid",
-          gridTemplateColumns: "44% 56%",
-          position: "relative",
-        }}
-        aria-labelledby="hero-title"
-      >
-        <div
-          className="hero-copy"
-          style={{
-            minHeight: 0,
-            padding: "76px 48px 42px",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-          }}
-        >
-          <div className="hero-top" style={{ display: "flex", justifyContent: "space-between" }}>
-            <div className="micro hero-micro">001 / 2026</div>
-          </div>
-
-          <h1
-            id="hero-title"
-            className="hero-title"
-            style={{
-              marginTop: "auto",
-              marginBottom: "52px",
-              fontFamily: "var(--font-serif)",
-              fontSize: "clamp(64px, 7.6vw, 124px)",
-              fontWeight: 400,
-              lineHeight: ".79",
-              letterSpacing: "-.078em",
-            }}
-          >
-            <span className="hero-title-line">
-              <span className="hero-title-inner">Post the brief.</span>
-            </span>
-            <span className="hero-title-line">
-              <span className="hero-title-inner">Hire one</span>
-            </span>
-            <span className="hero-title-line">
-              <span className="hero-title-inner">photographer.</span>
-            </span>
-          </h1>
-
-          <div
-            className="hero-bottom"
-            style={{
-              borderTop: "1px solid var(--color-line)",
-              paddingTop: "17px",
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: "30px",
-            }}
-          >
-            <p
-              className="hero-description"
-              style={{
-                maxWidth: "36ch",
-                fontSize: "16px",
-                lineHeight: "1.6",
-                color: "var(--color-soft)",
-              }}
-            >
-              A job board for photo work in India. Post the city, the date,
-              and the budget. A photographer sends a price. You accept one.
-            </p>
-
-            <div
-              className="hero-action"
-              style={{ display: "flex", justifyContent: "flex-end" }}
-            >
-              <button type="button" id="heroJoin" className="dark-button btn-dark" onClick={openJoinModal}>
-                Join PhotoGigs
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div
-          className="hero-visual hero-visual-overlay"
-          style={{
-            minHeight: 0,
-            overflow: "visible",
-            position: "relative",
-            background: "var(--color-paper2)",
-          }}
-        >
-          {/* Static photo — CSS entrance/breath only; no GSAP/WebGL interaction */}
-          <img
-            className="hero-image"
-            src={IMG("photo-1529139574466-a303027c1d8b", 1800)}
-            alt="Fashion photograph, black clothing, studio light"
-          />
-          <div className="hero-index">Mumbai</div>
-          <div className="hero-caption">Print 001</div>
-        </div>
-
-        {/* Glass network message */}
-        <div className="network-float">
-          <div
-            className="network-top"
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              paddingBottom: "12px",
-              borderBottom: "1px solid rgba(20,20,19,.14)",
-            }}
-          >
-            <div
-              className="network-status"
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                fontFamily: "var(--font-mono)",
-                fontSize: "11px",
-                textTransform: "uppercase",
-                letterSpacing: ".14em",
-              }}
-            >
-              <span
-                className="status-dot"
-                style={{
-                  width: "6px",
-                  height: "6px",
-                  borderRadius: "50%",
-                  background: "var(--color-brass)",
-                }}
-              />
-              Open jobs
-            </div>
-            <div
-              className="network-count"
-              style={{
-                fontFamily: "var(--font-mono)",
-                fontSize: "11px",
-                letterSpacing: ".14em",
-                color: "var(--color-soft)",
-              }}
-            >
-              INDIA
-            </div>
-          </div>
-
-          <div
-            className="network-copy"
-            style={{
-              padding: "18px 0 13px",
-              fontFamily: "var(--font-serif)",
-              fontSize: "27px",
-              lineHeight: ".96",
-              letterSpacing: "-.045em",
-            }}
-          >
-            Post a job.<br />
-            Or apply to <em>one.</em>
-          </div>
-
-          <div
-            className="network-bottom"
-            style={{
-              paddingTop: "11px",
-              borderTop: "1px solid rgba(20,20,19,.14)",
-              display: "flex",
-              justifyContent: "space-between",
-              fontFamily: "var(--font-mono)",
-              fontSize: "11px",
-              letterSpacing: ".12em",
-              textTransform: "uppercase",
-              color: "var(--color-soft)",
-            }}
-          >
-            <span>Weddings, portraits, editorial</span>
-            <span>01</span>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── ABOUT STATEMENT ──────────────────────────────────────── */}
-      <section
-        className="statement"
-        id="about"
-        style={{
-          padding: "140px 8vw 155px",
-          display: "grid",
-          gridTemplateColumns: "27% 73%",
-          borderTop: "1px solid var(--color-line)",
-        }}
-        aria-labelledby="statement-title"
-      >
-        <div className="micro hero-micro">002</div>
-
-        <div className="statement-main" style={{ maxWidth: "880px" }}>
-          <h2
-            id="statement-title"
-            className="statement-title"
-            data-word-scrub
-            style={{
-              fontFamily: "var(--font-serif)",
-              fontWeight: 400,
-              fontSize: "clamp(49px, 5.3vw, 84px)",
-              lineHeight: ".94",
-              letterSpacing: "-.02em",
-            }}
-          >
-            A photographer.<br />
-            A brief.<br />
-            <em>One yes.</em>
-          </h2>
-
-          <p
-            className="statement-copy"
-            style={{
-              maxWidth: "42ch",
-              marginTop: "40px",
-              fontSize: "16px",
-              lineHeight: "1.6",
-              color: "var(--color-soft)",
-            }}
-          >
-            You write the job. Photographers apply with a price and a note.
-            You accept one proposal.
-          </p>
-        </div>
-      </section>
-
-      <VelocityMarquee items={categories} />
-      <ScrollLetters text="ONE YES" />
-
-      {/* ─── PEOPLE FOR THE MOMENT (designer section) ─────────────── */}
-      <section
-        className="network-editorial"
-        id="network"
-        style={{
-          padding: "62px 42px",
-          borderBottom: "1px solid var(--color-line)",
-        }}
-      >
-        <div
-          className="network-editorial-heading"
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-            marginBottom: 30,
-            gap: 40,
-            flexWrap: "wrap",
-          }}
-        >
-          <div>
-            <h2
-              style={{
-                fontFamily: "var(--font-serif)",
-                fontWeight: 400,
-                fontSize: "clamp(42px,5vw,59px)",
-                lineHeight: 0.86,
-                letterSpacing: "-.04em",
-                margin: "7px 0 0",
-              }}
-            >
-              Photographers
-              <br />
-              on the list.
-            </h2>
-          </div>
-          <p
-            style={{
-              maxWidth: "36ch",
-              margin: 0,
-              color: "var(--color-soft)",
-              fontSize: 16,
-              lineHeight: 1.6,
-            }}
-          >
-            The directory opens after you sign in. A public profile link
-            still loads without an account.
-          </p>
-        </div>
-
-        <div className="network-editorial-grid">
-          <Link href="/talent" className="network-tile network-tile-large">
-            <img
-              data-scale-scrub
-              className="will-change-transform"
-              src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=1100&q=85"
-              alt="Woman in a red dress, walking"
-            />
-            <div className="network-tile-info">
-              <div>
-                <div className="micro" style={{ color: "var(--color-paper)" }}>
-                  01
-                </div>
-                <div className="network-tile-name">Directory</div>
-              </div>
-              <span className="network-tile-meta">Open profiles</span>
-            </div>
+    <div className="ch-frame">
+      <div className="site" id="top">
+        <header className="nav">
+          <Link className="brand" href="/" aria-label="PhotoGigs home">
+            <span className="brand-mark" />
+            <span>PhotoGigs</span>
           </Link>
-
-          <Link href="/talent" className="network-tile">
-            <img
-              data-scale-scrub
-              className="will-change-transform"
-              src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85"
-              alt="Woman with shopping bags on a city street"
-            />
-            <div className="network-tile-info">
-              <div>
-                <div className="micro" style={{ color: "var(--color-paper)" }}>
-                  02
-                </div>
-                <div className="network-tile-name">Street</div>
-              </div>
-              <span className="network-tile-meta">Open profiles</span>
-            </div>
-          </Link>
-
-          <Link href="/signup?type=talent&next=/work" className="network-tile">
-            <img
-              data-scale-scrub
-              className="will-change-transform"
-              src="https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=900&q=85"
-              alt="Bright room with a wooden table"
-            />
-            <div className="network-tile-info">
-              <div>
-                <div className="micro" style={{ color: "var(--color-paper)" }}>
-                  03
-                </div>
-                <div className="network-tile-name">Your profile</div>
-              </div>
-              <span className="network-tile-meta">Create account</span>
-            </div>
-          </Link>
-        </div>
-      </section>
-
-      {/* ─── EDITORIAL ────────────────────────────────────────────── */}
-      <section
-        className="editorial home-pin editorial-grid-layout"
-        id="talent"
-        style={{
-          minHeight: "760px",
-          background: "var(--color-paper2)",
-        }}
-        aria-labelledby="editorial-title"
-      >
-        <div className="editorial-image" style={{ position: "relative", overflow: "hidden" }}>
-          <img
-            className="will-change-transform"
-            src={IMG("photo-1531123897727-8f129e1688ce", 1500)}
-            alt="Close portrait in warm light"
-            style={{
-              height: "100%",
-              objectFit: "cover",
-              filter: "saturate(1.08)",
-            }}
-          />
-          <div className="editorial-label">003</div>
-        </div>
-
-        <div
-          className="editorial-copy"
-          style={{
-            padding: "70px 58px",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
-          }}
-        >
-          <div className="editorial-number meta" style={{ letterSpacing: ".15em", color: "var(--color-muted-strong)" }}>
-            003
+          <nav
+            className={`nav-links${menuOpen ? " open" : ""}`}
+            id="navLinks"
+            aria-label="Main navigation"
+          >
+            <a href="#talent" onClick={() => setMenuOpen(false)}>
+              Find Talent
+            </a>
+            <a href="#work" onClick={() => setMenuOpen(false)}>
+              Find Work
+            </a>
+            <a href="#categories" onClick={() => setMenuOpen(false)}>
+              Categories
+            </a>
+            <a href="#how" onClick={() => setMenuOpen(false)}>
+              How it Works
+            </a>
+            <a href="#business" onClick={() => setMenuOpen(false)}>
+              For Business
+            </a>
+            <a href="#loans" onClick={() => setMenuOpen(false)}>
+              Loans
+            </a>
+          </nav>
+          <div className="nav-actions">
+            <Link href="/login">Log in</Link>
+            <button type="button" className="button" onClick={openJoinModal}>
+              Sign up
+            </button>
           </div>
-
-          <div>
-            <h2
-              id="editorial-title"
-              className="editorial-title"
-              style={{
-                fontFamily: "var(--font-serif)",
-                fontWeight: 400,
-                fontSize: "clamp(53px,5vw,80px)",
-                lineHeight: ".89",
-                letterSpacing: "-.02em",
-              }}
-            >
-              Your rate.<br />
-              Your city.<br />
-              <em>Your jobs.</em>
-            </h2>
-
-            <p
-              className="editorial-copy-text"
-              style={{
-                maxWidth: "38ch",
-                marginTop: "35px",
-                fontSize: "16px",
-                lineHeight: "1.6",
-                color: "var(--color-soft)",
-              }}
-            >
-              Put a rate and a city on the profile. Apply to jobs that match.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ─── INTERACTIVE WORK TYPES ───────────────────────────────── */}
-      <section
-        className="work-types home-pin"
-        id="work"
-        style={{
-          padding: "125px 48px 135px",
-        }}
-        aria-labelledby="work-title"
-      >
-        <div
-          className="work-head"
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-            borderBottom: "1px solid var(--color-line)",
-            paddingBottom: "32px",
-          }}
-        >
-          <h2
-            id="work-title"
-            className="work-title"
-            data-word-scrub
-            style={{
-              fontFamily: "var(--font-serif)",
-              fontWeight: 400,
-              fontSize: "clamp(48px,5vw,76px)",
-              lineHeight: ".9",
-              letterSpacing: "-.02em",
-            }}
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-label="Open navigation"
+            aria-expanded={menuOpen}
+            aria-controls="navLinks"
+            onClick={() => setMenuOpen((v) => !v)}
           >
-            Jobs on<br />
-            the board.
-          </h2>
-
-          <p
-            className="work-note"
-            style={{
-              width: "32ch",
-              fontSize: "16px",
-              lineHeight: "1.6",
-              color: "var(--color-soft)",
-            }}
-          >
-            Campaigns, events, hospitality, retail, and other shoots.
-            The brief is the job. The proposal is the offer.
-          </p>
-        </div>
-
-        <div className="home-hscroll-wrap" style={{ marginTop: "10px" }}>
-          <div className="work-list home-hscroll-track">
-            {workTypes.map((item) => (
-              <Link
-                key={item.number}
-                href="/work"
-                className="work-item list-in"
-              >
-                <div className="work-number meta" style={{ color: "var(--color-muted-strong)" }}>
-                  {item.number}
-                </div>
-                <div
-                  className="work-name"
-                  style={{
-                    fontFamily: "var(--font-serif)",
-                    fontSize: "35px",
-                    letterSpacing: "-.045em",
-                  }}
-                >
-                  {item.name}
-                </div>
-                <div
-                  className="work-description"
-                  style={{ fontSize: "14px", color: "var(--color-soft)" }}
-                >
-                  {item.description}
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── TWO SIDES ────────────────────────────────────────────── */}
-      <section
-        className="entry"
-        id="business"
-        style={{
-          padding: "0 48px 140px",
-        }}
-        aria-labelledby="entry-title"
-      >
-        <div
-          className="entry-head"
-          style={{
-            paddingBottom: "30px",
-            borderBottom: "1px solid var(--color-line)",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-          }}
-        >
-          <h2
-            id="entry-title"
-            className="entry-title"
-            style={{
-              fontFamily: "var(--font-serif)",
-              fontWeight: 400,
-              fontSize: "clamp(48px,5vw,75px)",
-              lineHeight: ".88",
-              letterSpacing: "-.02em",
-            }}
-          >
-            Photographer<br />
-            or client.
-          </h2>
-
-          <p
-            className="entry-sub"
-            style={{
-              width: "32ch",
-              fontSize: "16px",
-              lineHeight: "1.6",
-              color: "var(--color-soft)",
-            }}
-          >
-            One account. Talent applies to jobs. A business posts them
-            and accepts a proposal.
-          </p>
-        </div>
-
-        <div
-          className="entry-grid"
-        >
-          <Link
-            href="/signup?type=talent"
-            className="entry-card"
-            data-rise
-            data-role="talent"
-            onClick={() => setMode("talent")}
-            style={{
-              minHeight: "405px",
-              padding: "37px 25px 30px",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              position: "relative",
-              overflow: "hidden",
-              transition: "color .5s ease, background .5s ease",
-              background: "transparent",
-              border: "none",
-              paddingLeft: 0,
-              borderRight: "1px solid var(--color-line)",
-            }}
-          >
-            <div style={{ position: "relative", zIndex: 1 }}>
-              <div className="entry-small micro" style={{ letterSpacing: ".15em", opacity: ".65" }}>
-                Photographer
-              </div>
-              <div
-                className="entry-big"
-                style={{
-                  fontFamily: "var(--font-serif)",
-                  fontSize: "clamp(57px,5.7vw,88px)",
-                  lineHeight: ".82",
-                  letterSpacing: "-.07em",
-                }}
-              >
-                Apply to<br />
-                <em>jobs.</em>
-              </div>
-            </div>
-            <div
-              className="entry-bottom"
-              style={{
-                paddingTop: "14px",
-                borderTop: "1px solid currentColor",
-                display: "flex",
-                justifyContent: "space-between",
-                fontSize: "14px",
-              }}
-            >
-              <span>Create the profile, then send proposals</span>
-            </div>
-            <div
-              style={{
-                content: '""',
-                position: "absolute",
-                inset: "100% 0 0",
-                background: "var(--color-bg-dark)",
-                transition: "inset .55s cubic-bezier(.2,.8,.2,1)",
-                zIndex: 0,
-              }}
-              aria-hidden="true"
-            />
-          </Link>
-
-          <Link
-            href="/signup?type=business"
-            className="entry-card"
-            data-rise
-            data-role="business"
-            onClick={() => setMode("business")}
-            style={{
-              minHeight: "405px",
-              padding: "37px 25px 30px",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              position: "relative",
-              overflow: "hidden",
-              transition: "color .5s ease, background .5s ease",
-              background: "transparent",
-              border: "none",
-              paddingRight: 0,
-              paddingLeft: "45px",
-            }}
-          >
-            <div style={{ position: "relative", zIndex: 1 }}>
-              <div className="entry-small micro" style={{ letterSpacing: ".15em", opacity: ".65" }}>
-                Client
-              </div>
-              <div
-                className="entry-big"
-                style={{
-                  fontFamily: "var(--font-serif)",
-                  fontSize: "clamp(57px,5.7vw,88px)",
-                  lineHeight: ".82",
-                  letterSpacing: "-.07em",
-                }}
-              >
-                Post<br />
-                <em>a job.</em>
-              </div>
-            </div>
-            <div
-              className="entry-bottom"
-              style={{
-                paddingTop: "14px",
-                borderTop: "1px solid currentColor",
-                display: "flex",
-                justifyContent: "space-between",
-                fontSize: "14px",
-              }}
-            >
-              <span>Post a brief and review proposals</span>
-            </div>
-            <div
-              style={{
-                content: '""',
-                position: "absolute",
-                inset: "100% 0 0",
-                background: "var(--color-bg-dark)",
-                transition: "inset .55s cubic-bezier(.2,.8,.2,1)",
-                zIndex: 0,
-              }}
-              aria-hidden="true"
-            />
-          </Link>
-        </div>
-      </section>
-
-      {/* ─── DARK BRAND STATEMENT ─────────────────────────────────── */}
-      <section
-        className="dark"
-        style={{
-          minHeight: "680px",
-          padding: "88px 48px",
-          background: "var(--color-bg-dark)",
-          color: "var(--color-paper)",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-        }}
-        aria-labelledby="dark-title"
-      >
-        <div className="dark-top" style={{ display: "flex", justifyContent: "space-between" }}>
-          <div className="dark-label micro" style={{ color: "var(--color-paper)" }}>
-            004
-          </div>
-          <div className="dark-label micro" style={{ color: "var(--color-paper)" }}>
-            2026
-          </div>
-        </div>
-
-        <h2
-          id="dark-title"
-          className="dark-title"
-          data-word-scrub
-          style={{
-            maxWidth: "1150px",
-            fontFamily: "var(--font-serif)",
-            fontWeight: 400,
-            fontSize: "clamp(70px,9vw,145px)",
-            lineHeight: ".79",
-            letterSpacing: "-.078em",
-            color: "var(--color-paper)",
-          }}
-        >
-          The rate is on<br />
-          the profile. The<br />
-          <em style={{ color: "var(--color-brass)", fontStyle: "italic" }}>job is here.</em>
-        </h2>
-
-        <div className="dark-bottom" style={{ display: "flex", justifyContent: "space-between" }}>
-          <p
-            className="dark-copy"
-            style={{
-              maxWidth: "36ch",
-              fontSize: "16px",
-              lineHeight: "1.6",
-              color: "var(--color-paper)",
-            }}
-          >
-            You see the city, the date, and the price before you accept.
-            Nothing else is charged on this site.
-          </p>
-          <div className="dark-label micro" style={{ color: "var(--color-paper)" }}>
-            No checkout yet
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="loans"
-        style={{ padding: "clamp(72px, 10vw, 125px) clamp(20px, 4vw, 48px)" }}
-        aria-labelledby="loans-title"
-      >
-        <div className="micro">Loans</div>
-        <h2
-          id="loans-title"
-          style={{
-            fontFamily: "var(--font-serif)",
-            fontWeight: 400,
-            fontSize: "clamp(48px, 5vw, 76px)",
-            lineHeight: 0.9,
-            letterSpacing: "-.02em",
-            marginTop: 16,
-            maxWidth: "12ch",
-          }}
-        >
-          Money for the work.
-        </h2>
-        <p style={{ marginTop: 20, maxWidth: "40ch", fontSize: 16, lineHeight: 1.6, color: "var(--color-soft)" }}>
-          Gear, a studio, a shoot you have to fund first, or a business, personal, wedding, or home loan. Filing one is not an approval.
-        </p>
-        <div style={{ marginTop: 36, display: "flex", flexWrap: "wrap", gap: "12px 28px" }}>
-          {LOANS.map((loan) => (
-            <Link key={loan.slug} href={`/loans/${loan.slug}`} className="meta" style={{ borderBottom: "1px solid var(--color-line)", paddingBottom: 6 }}>
-              {loan.name}
-            </Link>
-          ))}
-        </div>
-        <p style={{ marginTop: 28 }}>
-          <Link href="/loans" className="btn-dark">
-            See the loans
-          </Link>
-        </p>
-      </section>
-
-      <FAQ />
-
-      {/* ─── FINAL CTA ────────────────────────────────────────────── */}
-      <section
-        className="final"
-        style={{
-          minHeight: "600px",
-          padding: "85px 48px",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-        }}
-        aria-labelledby="final-title"
-      >
-        <div className="micro">005</div>
-
-        <h2
-          id="final-title"
-          className="final-title"
-          data-word-scrub
-          style={{
-            fontFamily: "var(--font-serif)",
-            fontWeight: 400,
-            fontSize: "clamp(72px,8.4vw,132px)",
-            lineHeight: ".79",
-            letterSpacing: "-.078em",
-          }}
-        >
-          Create the<br />
-          account. Then<br />
-          <em>post or apply.</em>
-        </h2>
-
-        <div
-          className="final-bottom"
-          style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}
-        >
-          <p
-            className="final-copy"
-            style={{
-              maxWidth: "36ch",
-              fontSize: "16px",
-              lineHeight: "1.6",
-              color: "var(--color-soft)",
-            }}
-          >
-            Talent sends proposals. A business posts the job and accepts one.
-          </p>
-
-          <button type="button" id="finalJoin" className="dark-button btn-dark" onClick={openJoinModal}>
-            Join PhotoGigs
+            ☰
           </button>
-        </div>
-      </section>
+        </header>
 
-      {/* ─── FOOTER ───────────────────────────────────────────────── */}
-      {/* Footer is rendered in layout.tsx */}
-    </HomeScroll>
+        <section className="hero" id="talent">
+          <div className="hero-copy">
+            <p className="eyebrow">Freelance. Create. Grow.</p>
+            <h1>
+              Hire Top
+              <br />
+              <span className="circled">Creative</span> Talent
+            </h1>
+            <p className="intro">
+              Find photographers, filmmakers, content creators, models, designers and the people who
+              bring good ideas to life — all in one place.
+            </p>
+            <div className="hero-actions">
+              <Link className="button" href="/signup?type=business" onClick={() => setMode("business")}>
+                Hire Talent <span className="arrow">→</span>
+              </Link>
+              <Link className="button light" href="/browse">
+                Find Work
+              </Link>
+            </div>
+          </div>
+          <div className="hero-visual" aria-hidden="true">
+            <div className="orb" />
+            <img
+              className="person"
+              src="/images/hero-photographer.png"
+              alt=""
+            />
+          </div>
+          <div className="floating-card">
+            <div className="card-heading">
+              <span className="card-kicker">THE CREATIVE NETWORK</span>
+              <span className="card-live">
+                <i /> Discover talent
+              </span>
+            </div>
+            <div className="skills">
+              <div className="skill">
+                <span className="skill-icon">◎</span>Photography
+              </div>
+              <div className="skill">
+                <span className="skill-icon">▷</span>Film & video
+              </div>
+              <div className="skill">
+                <span className="skill-icon">✳</span>Content creators
+              </div>
+              <div className="skill">
+                <span className="skill-icon">✎</span>Models & design
+              </div>
+            </div>
+            <div className="card-footer">
+              <span>Find your next collaborator</span>
+              <span className="card-arrow">↗</span>
+            </div>
+          </div>
+          <svg className="curve" viewBox="0 0 700 150" fill="none" aria-hidden="true">
+            <path
+              d="M-15 115 C150 115 190 120 280 96 S390 2 450 18 S560 92 715 112"
+              stroke="#779c98"
+              strokeWidth="1.4"
+            />
+          </svg>
+          <div className="hero-proof">
+            <div className="proof-item">
+              <strong>One brief</strong>
+              <span>Tell people what you need</span>
+            </div>
+            <div className="proof-item">
+              <strong>Many offers</strong>
+              <span>Compare proposals</span>
+            </div>
+            <div className="proof-item">
+              <strong>One yes</strong>
+              <span>Choose the right fit</span>
+            </div>
+          </div>
+          <div className="hero-note">
+            Make good work happen <b>⟶</b>
+          </div>
+        </section>
+
+        <section className="section category-section" id="categories">
+          <div className="section-head">
+            <div>
+              <p className="kicker">01 / Find your people</p>
+              <h2>
+                Every kind of creative.
+                <br />
+                <em>One place to connect.</em>
+              </h2>
+            </div>
+            <p className="section-lead">
+              From a one-day shoot to a full campaign, discover independent talent across the
+              creative industry.
+            </p>
+          </div>
+          <div className="category-grid">
+            <Link className="category-card" href="/browse">
+              <img
+                src="https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=85"
+                alt="Camera lens close-up"
+                loading="lazy"
+              />
+              <span className="index">01 / PEOPLE</span>
+              <div>
+                <h3>Photographers</h3>
+                <span>Portrait · Wedding · Product</span>
+              </div>
+            </Link>
+            <Link className="category-card" href="/browse">
+              <img
+                src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=900&q=85"
+                alt="Video edit timeline"
+                loading="lazy"
+              />
+              <span className="index">02 / MOTION</span>
+              <div>
+                <h3>Filmmakers</h3>
+                <span>Video · Events · Commercial</span>
+              </div>
+            </Link>
+            <Link className="category-card" href="/browse">
+              <img
+                src="https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?auto=format&fit=crop&w=900&q=85"
+                alt="Stylus sketching on a tablet"
+                loading="lazy"
+              />
+              <span className="index">03 / CULTURE</span>
+              <div>
+                <h3>Models & Creators</h3>
+                <span>Influencers · UGC · Talent</span>
+              </div>
+            </Link>
+            <Link className="category-card" href="/browse">
+              <img
+                src="https://images.unsplash.com/photo-1558655146-9f40138edfeb?auto=format&fit=crop&w=900&q=85"
+                alt="Design tools and color work"
+                loading="lazy"
+              />
+              <span className="index">04 / IDEAS</span>
+              <div>
+                <h3>Designers</h3>
+                <span>Brand · Graphic · Digital</span>
+              </div>
+            </Link>
+          </div>
+          <div className="category-more">
+            <span className="tag">Editors</span>
+            <span className="tag">Writers</span>
+            <span className="tag">Social managers</span>
+            <span className="tag">Music and audio</span>
+            <span className="tag">And more on the board</span>
+          </div>
+        </section>
+
+        <section className="section talent-preview" id="directory">
+          <div className="section-head">
+            <div>
+              <p className="kicker">02 / Meet the talent</p>
+              <h2>
+                Real profiles.
+                <br />
+                <em>Real rates.</em>
+              </h2>
+            </div>
+            <p className="section-lead">
+              Browse creators who have joined PhotoGigs. City, craft and rate sit on the profile —
+              no invented sample people here.
+            </p>
+          </div>
+          <div className="hero-actions" style={{ marginTop: 8 }}>
+            <Link className="button" href="/talent">
+              Browse creators <span className="arrow">→</span>
+            </Link>
+            <Link className="button light" href="/signup?type=talent">
+              Create your profile
+            </Link>
+          </div>
+        </section>
+
+        <section className="section how-section" id="how">
+          <div className="section-head">
+            <div>
+              <p className="kicker">02 / A simple process</p>
+              <h2>
+                A brief. A few offers.
+                <br />
+                <em>The right yes.</em>
+              </h2>
+            </div>
+            <p className="section-lead">
+              No complicated hiring process. Make the requirement clear, hear from interested talent
+              and choose the person who fits.
+            </p>
+          </div>
+          <div className="steps">
+            <article className="step">
+              <span className="step-no">01 — CLIENT</span>
+              <h3>Post your brief</h3>
+              <p>
+                Describe the work, location, date and budget. Add the details a creative needs to
+                quote accurately.
+              </p>
+            </article>
+            <article className="step">
+              <span className="step-no">02 — TALENT</span>
+              <h3>Send a proposal</h3>
+              <p>
+                Interested professionals respond with their price, a short note and relevant work or
+                portfolio.
+              </p>
+            </article>
+            <article className="step">
+              <span className="step-no">03 — BOTH</span>
+              <h3>Choose your match</h3>
+              <p>
+                Review the offers, connect with the right person and agree on the project details
+                together.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section className="section opportunities" id="work">
+          <div className="section-head">
+            <div>
+              <p className="kicker">03 / Work worth showing up for</p>
+              <h2>
+                Find your next
+                <br />
+                <em>creative opportunity.</em>
+              </h2>
+            </div>
+            <p className="section-lead">
+              Open briefs live on the board with city, date, category and budget written by the
+              client — not sample listings.
+            </p>
+          </div>
+          <div className="hero-actions">
+            <Link className="button" href="/browse">
+              Browse open jobs <span className="arrow">→</span>
+            </Link>
+            <Link className="button light" href="/work/new">
+              Post a brief
+            </Link>
+          </div>
+        </section>
+
+        <section className="section split-section" id="creator">
+          <div className="split-copy">
+            <p className="kicker">04 / For creative talent</p>
+            <h2>
+              Your work deserves
+              <br />
+              <em>to get discovered.</em>
+            </h2>
+            <p>
+              Make a profile that puts your craft, location, rates and best work in one place. Find
+              briefs that fit your skills and send a proposal when the project feels right.
+            </p>
+            <ul className="feature-list">
+              <li>
+                <span className="check">✓</span>
+                <span>Showcase your portfolio and the kind of work you take on</span>
+              </li>
+              <li>
+                <span className="check">✓</span>
+                <span>Add your city, availability and starting rate</span>
+              </li>
+              <li>
+                <span className="check">✓</span>
+                <span>Discover projects and respond with a clear proposal</span>
+              </li>
+            </ul>
+            <Link
+              className="button"
+              href="/signup?type=talent"
+              onClick={() => setMode("talent")}
+            >
+              Create your profile <span className="arrow">→</span>
+            </Link>
+          </div>
+          <div className="image-stack">
+            <img
+              src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1200&q=88"
+              alt="Mixing desk in a production studio"
+              loading="lazy"
+            />
+            <div className="image-caption">
+              <small>YOUR CRAFT / YOUR PROFILE</small>
+              <strong>Let the work speak.</strong>
+            </div>
+          </div>
+        </section>
+
+        <section className="section business-section" id="business">
+          <div className="section-head">
+            <div>
+              <p className="kicker">05 / For businesses & teams</p>
+              <h2>
+                Bring the right people
+                <br />
+                into your next project.
+              </h2>
+            </div>
+            <p className="section-lead">
+              From independent founders to agencies and production teams, find creative partners for
+              the work you need done.
+            </p>
+          </div>
+          <div className="business-grid">
+            <article className="business-card">
+              <span>01 / BRANDS</span>
+              <h3>Campaigns & content</h3>
+              <p>
+                Find photographers, models, UGC creators and editors for launches and social
+                campaigns.
+              </p>
+            </article>
+            <article className="business-card">
+              <span>02 / EVENTS</span>
+              <h3>People on the day</h3>
+              <p>Hire event photographers, videographers, makeup artists and production crew.</p>
+            </article>
+            <article className="business-card">
+              <span>03 / STUDIOS & AGENCIES</span>
+              <h3>Build your crew</h3>
+              <p>
+                Find specialists for hospitality, retail, editorial, product shoots and ongoing
+                creative work.
+              </p>
+            </article>
+          </div>
+          <div style={{ marginTop: 30 }}>
+            <button type="button" className="button" onClick={openJoinModal}>
+              Post a project <span className="arrow">→</span>
+            </button>
+          </div>
+        </section>
+
+        <section className="section trust-section">
+          <div className="section-head">
+            <div>
+              <p className="kicker">06 / Clear from the start</p>
+              <h2>
+                Good work starts
+                <br />
+                <em>with clear expectations.</em>
+              </h2>
+            </div>
+            <p className="section-lead">
+              Make the important details visible before anyone commits to a project.
+            </p>
+          </div>
+          <div className="trust-grid">
+            <article className="trust-item">
+              <strong>Know the brief</strong>
+              <p>
+                Project scope, city, date and budget help talent decide whether the opportunity is
+                right for them.
+              </p>
+            </article>
+            <article className="trust-item">
+              <strong>See the proposal</strong>
+              <p>
+                Compare each person&apos;s quoted price and note, then follow up on the details that
+                matter.
+              </p>
+            </article>
+            <article className="trust-item">
+              <strong>Agree together</strong>
+              <p>
+                Confirm deliverables, timelines, usage rights and payment terms directly before work
+                begins.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <Suspense fallback={<section className="section loan-landing" id="loans" />}>
+          <HomeLoans />
+        </Suspense>
+
+        <section className="section faq-section" id="faq">
+          <div className="faq-wrap">
+            <div>
+              <p className="kicker">08 / Good to know</p>
+              <h2>
+                Questions,
+                <br />
+                <em>answered.</em>
+              </h2>
+              <p className="section-lead">A few basics about how the creative hiring process works.</p>
+            </div>
+            <div className="faq-list">
+              <details open>
+                <summary>How does a project get filled?</summary>
+                <p>
+                  A client posts the project brief with the location, date, budget and requirements.
+                  Interested talent can respond with a price and a note. The client reviews the
+                  proposals and chooses who to work with.
+                </p>
+              </details>
+              <details>
+                <summary>Who can create a profile?</summary>
+                <p>
+                  Photographers, videographers, models, content creators, designers, editors,
+                  stylists, makeup artists, performers and other creative professionals can be
+                  represented on the platform.
+                </p>
+              </details>
+              <details>
+                <summary>What should I include in a project brief?</summary>
+                <p>
+                  Describe the deliverables, location, date or schedule, budget range, creative
+                  direction and any experience or equipment requirements.
+                </p>
+              </details>
+              <details>
+                <summary>Can I apply for a loan from the homepage?</summary>
+                <p>
+                  Yes. The Loans section on this page lets you fill a request. You need a PhotoGigs
+                  account to file it — after sign-in you return to the same form with your draft.
+                  Filing is not an approval.
+                </p>
+              </details>
+              <details>
+                <summary>How are payments handled?</summary>
+                <p>
+                  Before accepting a proposal, both sides should agree on the payment schedule,
+                  deliverables, cancellation terms and any applicable usage rights. Confirm the
+                  arrangement in writing. You pay each other off-site — PhotoGigs does not take
+                  payment.
+                </p>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section className="cta-section" id="join">
+          <div>
+            <p className="kicker">09 / Make something happen</p>
+            <h2>Your next great collaboration starts here.</h2>
+            <p>Find the creative talent you need — or find the brief that needs your talent.</p>
+          </div>
+          <div className="hero-actions">
+            <button type="button" className="button" onClick={openJoinModal}>
+              Join PhotoGigs <span className="arrow">→</span>
+            </button>
+          </div>
+        </section>
+
+        <footer className="footer">
+          <div className="footer-top">
+            <div className="footer-brand">
+              PhotoGigs
+              <p>
+                A home for creative work. Connecting talent, ideas and the people who bring them to
+                life.
+              </p>
+            </div>
+            <div className="footer-links">
+              <div className="footer-col">
+                <strong>EXPLORE</strong>
+                <a href="#categories">Categories</a>
+                <Link href="/browse">Find work</Link>
+                <a href="#business">Hire talent</a>
+                <a href="#loans">Loans</a>
+              </div>
+              <div className="footer-col">
+                <strong>PHOTOGIGS</strong>
+                <a href="#how">How it works</a>
+                <a href="#faq">FAQs</a>
+                <Link href="/contact">Contact</Link>
+              </div>
+            </div>
+          </div>
+          <div className="footer-bottom">
+            <span>© 2026 PhotoGigs. All rights reserved.</span>
+            <span>Made for people who make things.</span>
+          </div>
+        </footer>
+      </div>
+    </div>
   );
 }

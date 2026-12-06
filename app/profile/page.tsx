@@ -8,21 +8,11 @@ import { useAuth } from "@/lib/auth-context";
 import { usersApi, ApiError } from "@/lib/api";
 import { signalSuccess } from "@/lib/signal";
 import { SOCIAL_FIELDS, socialUrl, type Socials } from "@/lib/types";
+import { JOB_CATEGORIES } from "@/lib/categories";
 
 const EMPTY_SOCIALS: Socials = { instagram: "", behance: "", website: "", whatsapp: "" };
 
-const PRESET_SKILLS = [
-  "Weddings",
-  "Portraits",
-  "Commercial",
-  "Editorial",
-  "Fashion",
-  "Travel",
-  "Food",
-  "Fitness",
-  "Real Estate",
-  "Events",
-];
+const PRESET_SKILLS = [...JOB_CATEGORIES];
 
 const HIRE_ORDER: (keyof Socials)[] = ["whatsapp", "instagram", "website", "behance"];
 
@@ -169,8 +159,8 @@ export default function ProfilePage() {
     const city = form.city.trim();
     if (!city || skillList.length === 0) {
       setError("Add a city and one skill to go live.");
-      if (!city) setStep(1);
-      else setStep(3);
+    if (!city) setStep(1);
+    else setStep(2);
       return;
     }
 
@@ -211,7 +201,7 @@ export default function ProfilePage() {
     }
   }
 
-  const steps = ["Basics", "Channels", "Proof"];
+  const steps = ["Basics", "Proof"];
 
   return (
     <div className="hour-page" style={{ minHeight: "100vh", padding: "80px 48px 120px" }}>
@@ -221,7 +211,7 @@ export default function ProfilePage() {
           Your profile
         </h1>
         <p className="meta" style={{ marginTop: "24px", fontSize: "13px", lineHeight: "1.7", maxWidth: "400px", color: "var(--color-soft)" }}>
-          City, skills, and a short bio are what the public profile shows. Hire channels are upcoming and are not saved yet.
+          City, skills, a photo, and a short bio are what the public profile shows. Every member can find work and hire.
         </p>
 
         <div style={{ marginTop: "40px", paddingTop: "30px", borderTop: "1px solid var(--color-line)" }}>
@@ -245,7 +235,7 @@ export default function ProfilePage() {
             />
           </div>
           <p className="meta" style={{ marginTop: "16px", fontSize: "12px", color: "var(--color-soft)" }}>
-            Step {step} / 3.{" "}
+            Step {step} / 2.{" "}
             {steps.map((s, i) => (
               <span key={s} style={{ color: i + 1 === step ? "var(--color-ink)" : "var(--color-soft)" }}>
                 {i + 1 === step ? `[ ${s} ]` : s}
@@ -354,7 +344,7 @@ export default function ProfilePage() {
                 onChange={(e) => set("bio", e.target.value)}
                 maxLength={500}
                 rows={4}
-                placeholder="Wedding and lifestyle photographer from Mumbai."
+                placeholder="Social media manager and reel editor based in Mumbai."
                 style={{
                   width: "100%",
                   borderRadius: "8px",
@@ -374,49 +364,6 @@ export default function ProfilePage() {
         )}
 
         {step === 2 && (
-          <section className="card-shell" style={{ padding: "32px", borderRadius: "8px" }}>
-            <div style={{ marginBottom: "12px", display: "flex", alignItems: "center", gap: "12px" }}>
-              <LinkSimple size={20} style={{ color: "var(--color-ink)" }} weight="duotone" />
-              <h2 style={{ fontFamily: "var(--font-serif)", fontWeight: 400, fontSize: "24px", letterSpacing: "-.01em" }}>Channels</h2>
-            </div>
-            <p style={{ marginBottom: "24px", fontSize: "13px", lineHeight: "1.6", color: "var(--color-soft)" }}>
-              Upcoming. These links are not saved on the profile yet.
-            </p>
-            <div style={{ display: "grid", gap: "20px", gridTemplateColumns: "1fr 1fr" }}>
-              {SOCIAL_FIELDS.map((sf) => (
-                <div key={sf.key}>
-                  <Input
-                    label={sf.label}
-                    value={form.socials[sf.key] ?? ""}
-                    onChange={(e) => set("socials", { ...form.socials, [sf.key]: e.target.value })}
-                    placeholder={sf.placeholder}
-                  />
-                </div>
-              ))}
-            </div>
-            <div style={{ marginTop: "24px", padding: "20px", border: "1px solid var(--color-line)", borderRadius: "8px", background: "var(--color-paper)" }}>
-              <p className="meta" style={{ fontSize: "12px", color: "var(--color-soft)" }}>Hire preview</p>
-              {hirePreview ? (
-                <div style={{ marginTop: "16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px" }}>
-                  <span style={{ fontSize: "14px", color: "var(--color-ink)" }}>
-                    {hirePreview.key} is typed here. It will not appear on the public profile until hire channels ship.
-                  </span>
-                  <a
-                    href={hirePreview.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-dark"
-                    style={{ padding: "12px 20px", fontSize: "12px" }}
-                  >Hire</a>
-                </div>
-              ) : (
-                <p style={{ marginTop: "16px", fontSize: "13px", color: "var(--color-soft)" }}>Add one channel to preview Hire.</p>
-              )}
-            </div>
-          </section>
-        )}
-
-        {step === 3 && (
           <section className="card-shell" style={{ padding: "32px", borderRadius: "8px" }}>
             <div style={{ marginBottom: "24px", display: "flex", alignItems: "center", gap: "12px" }}>
               <Camera size={20} style={{ color: "var(--color-ink)" }} weight="duotone" />
@@ -514,7 +461,7 @@ export default function ProfilePage() {
               Back
             </Button>
           )}
-          {step < 3 ? (
+          {step < 2 ? (
             <Button type="button" size="lg" onClick={() => { setError(""); setStep((s) => s + 1); }}>
               Continue
             </Button>

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
-import { pageMetadata, webPageJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, pageMetadata, webPageJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "For business",
   description:
-    "Post a photography job on PhotoGigs. Review proposals and accept one. Search the directory after you sign in.",
+    "Hire content creators, social managers, and editors on PhotoGigs. Review proposals and accept one.",
   path: "/business",
   keywords: [
     "hire freelancers India",
@@ -16,28 +16,34 @@ export const metadata = pageMetadata({
 });
 
 const STEPS = [
-  { n: "01", title: "Post work", body: "Brief campaigns, events, hospitality shifts, or retail launches in minutes." },
-  { n: "02", title: "Discover talent", body: "After you sign in, search the directory by skill, city, and rate." },
-  { n: "03", title: "Hire from proposals", body: "Review applications on the job, accept the right talent, and assign the work." },
+  { n: "01", title: "Post the brief", body: "Skill, city, date, and budget for reels, calendars, edits, or launches." },
+  { n: "02", title: "Read proposals", body: "Creators answer with a price and a short note. Compare on merit." },
+  { n: "03", title: "Accept one", body: "Say yes once. Pay each other off-site. Keep the thread on the job." },
 ];
 
 export default function BusinessPage() {
   return (
     <div className="hour-page" style={{ minHeight: "100vh" }}>
       <JsonLd
-        data={webPageJsonLd({
-          name: "PhotoGigs for business",
-          description: "Post a photography job, review proposals, accept one.",
-          path: "/business",
-        })}
+        data={[
+          webPageJsonLd({
+            name: "PhotoGigs for business",
+            description: "Hire creators and social talent, review proposals, accept one.",
+            path: "/business",
+          }),
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "For business", path: "/business" },
+          ]),
+        ]}
       />
       <div style={{ padding: "clamp(48px, 8vw, 80px) clamp(20px, 4vw, 48px) 96px" }}>
         <h1 style={{ fontSize: "clamp(2.5rem, 5vw, 4rem)", maxWidth: "14ch" }}>
-          Post the job. Accept one photographer.
+          Post the job. Accept one creator.
         </h1>
         <p style={{ marginTop: "24px", maxWidth: "44ch", color: "var(--color-soft)", fontSize: "16px", lineHeight: 1.7 }}>
-          Brands, venues, and operators use PhotoGigs to staff experiences, content, and operations with people who already work
-          on their own terms.
+          Brands and teams use PhotoGigs to hire content creators, social media managers, editors,
+          writers, and designers — people who already work on their own terms.
         </p>
 
         <ul style={{ marginTop: "56px", listStyle: "none", padding: 0 }}>

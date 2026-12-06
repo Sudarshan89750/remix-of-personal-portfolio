@@ -13,9 +13,9 @@ export function siteUrl(): string {
 export const SITE = {
   name: "PhotoGigs",
   legalName: "PhotoGigs",
-  tagline: "A new way to work.",
+  tagline: "Post the brief. Hire the creator.",
   description:
-    "PhotoGigs is a talent network for creators, hosts, and businesses in India — post work, find talent, submit proposals, and hire outside the nine-to-five.",
+    "PhotoGigs is an India marketplace to hire content creators, social media managers, video editors, writers, designers, and related talent. Post a job, send a proposal, hire, and pay each other off-site.",
   locale: "en_IN",
   language: "en-IN",
   // GEO — primary market
@@ -28,15 +28,16 @@ export const SITE = {
   },
   keywords: [
     "PhotoGigs",
-    "photography gigs India",
-    "hire a photographer India",
-    "freelance photography India",
-    "hire creative talent Mumbai",
-    "gig work India",
-    "event photographer Mumbai",
-    "campaign talent",
-    "flexible work",
-    "creator jobs",
+    "hire content creators India",
+    "social media manager jobs India",
+    "video editor freelancers Mumbai",
+    "UGC creators India",
+    "content creator marketplace India",
+    "social media management gigs",
+    "reel editors India",
+    "caption writers India",
+    "influencer hiring India",
+    "Upwork alternative India creators",
   ],
 } as const;
 
@@ -153,5 +154,55 @@ export function webPageJsonLd(opts: {
     isPartOf: { "@type": "WebSite", name: SITE.name, url: siteUrl() },
     about: { "@type": "Organization", name: SITE.name },
     inLanguage: SITE.language,
+  };
+}
+
+export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: `${siteUrl()}${item.path.startsWith("/") ? item.path : `/${item.path}`}`,
+    })),
+  };
+}
+
+export function faqPageJsonLd(items: readonly { question: string; answer: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
+}
+
+export function serviceJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "PhotoGigs creator hiring board",
+    serviceType: "Creative talent marketplace",
+    provider: { "@type": "Organization", name: SITE.name, url: siteUrl() },
+    areaServed: [
+      { "@type": "Country", name: "India" },
+      { "@type": "AdministrativeArea", name: "Maharashtra" },
+      { "@type": "City", name: "Mumbai" },
+    ],
+    description: SITE.description,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "INR",
+      description: "Posting and proposals are free. Payment stays between the client and the creator.",
+    },
   };
 }

@@ -4,6 +4,7 @@ import type {
   ActiveSubscription,
   Conversation,
   Job,
+  JobCategoryRecord,
   ListResult,
   MarketplaceListing,
   MembershipPlan,
@@ -18,14 +19,19 @@ import {
   sbAdminPending,
   sbAdminSetStatus,
   sbAdminStats,
+  sbCreateCategory,
   sbCreateJob,
   sbCreateProposal,
   sbCreateReview,
+  sbCreateSubcategory,
+  sbDeleteCategory,
+  sbDeleteSubcategory,
   sbDirectory,
   sbGetJob,
   sbGetMe,
   sbGetProfile,
   sbInviteTalent,
+  sbListCategories,
   sbListJobMessages,
   sbListJobs,
   sbListReviews,
@@ -43,7 +49,9 @@ import {
   sbSetJobStatus,
   sbSendJobMessage,
   sbUnreadCount,
+  sbUpdateCategory,
   sbUpdateProfile,
+  sbUpdateSubcategory,
   sbWithdrawProposal,
 } from "./supabase-data";
 
@@ -88,6 +96,7 @@ export const jobsApi = {
     limit?: number;
     status?: string;
     category?: string;
+    subcategory?: string;
     q?: string;
   }) => wrap(sbListJobs(params)),
   get: (id: string) => wrap(sbGetJob(id)),
@@ -99,6 +108,7 @@ export const jobsApi = {
         title: body.title,
         description: body.description,
         category: body.category,
+        subcategory: body.subcategory,
         budget: body.budget,
         city: body.city,
         eventDate: body.eventDate,
@@ -240,6 +250,20 @@ export const adminApi = {
   ordersActive: async () => [],
   revenue: async () => ({ total: 0 }),
 };
+
+export const categoriesApi = {
+  list: (opts?: { includeInactive?: boolean }) => wrap(sbListCategories(opts)),
+  create: (name: string) => wrap(sbCreateCategory(name)),
+  update: (id: string, patch: { name?: string; isActive?: boolean; sortOrder?: number }) =>
+    wrap(sbUpdateCategory(id, patch)),
+  remove: (id: string) => wrap(sbDeleteCategory(id)),
+  createSub: (categoryId: string, name: string) => wrap(sbCreateSubcategory(categoryId, name)),
+  updateSub: (id: string, patch: { name?: string; isActive?: boolean; sortOrder?: number }) =>
+    wrap(sbUpdateSubcategory(id, patch)),
+  removeSub: (id: string) => wrap(sbDeleteSubcategory(id)),
+};
+
+export type { JobCategoryRecord };
 
 export const competitionsApi = {
   list: async () => emptyList(),

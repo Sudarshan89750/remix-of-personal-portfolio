@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { JsonLd } from "@/components/json-ld";
 import { MyLoans } from "@/components/my-loans";
 import { LOANS, LOAN_SECTORS, rupees } from "@/lib/loans";
-import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd, pageMetadata, webPageJsonLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Loans",
@@ -20,6 +21,20 @@ export default async function LoansPage({
 
   return (
     <div className="hour-page" style={{ padding: "clamp(48px, 8vw, 96px) clamp(20px, 4vw, 48px) 96px" }}>
+      <JsonLd
+        data={[
+          webPageJsonLd({
+            name: "PhotoGigs loans",
+            description:
+              "Photography loans for gear, a studio, and assignment float, plus business, personal, wedding, and home loan requests.",
+            path: "/loans",
+          }),
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Loans", path: "/loans" },
+          ]),
+        ]}
+      />
       <div className="micro">Loans / 01</div>
       <h1
         style={{

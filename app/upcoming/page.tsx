@@ -17,7 +17,7 @@ export default function UpcomingPage() {
       <JsonLd
         data={webPageJsonLd({
           name: "PhotoGigs upcoming features",
-          description: "Payments, checkout, chat, community, and marketplace are planned. Jobs and proposals are live.",
+          description: "On-site payments, subscription checkout, community, and marketplace are planned. Jobs, notes, invites, and reviews are live.",
           path: "/upcoming",
         })}
       />

@@ -9,15 +9,17 @@ import type { Job, Proposal } from "@/lib/types";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { Spinner } from "@/components/ui";
 import { EmptyPlate, LedgerSkeleton, Ticket } from "@/components/ledger";
-import { JOB_CATEGORY_FILTERS } from "@/lib/categories";
+import { categoryFilterNames, subcategoriesFor } from "@/lib/categories";
+import { useCategories } from "@/lib/use-categories";
+import { getMode } from "@/lib/mode";
 
 type Tab = "open" | "posted" | "assigned" | "proposals" | "invites";
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: "open", label: "Browse" },
-  { id: "posted", label: "My posts" },
-  { id: "assigned", label: "Assigned to me" },
+  { id: "open", label: "Find work" },
+  { id: "posted", label: "Hiring" },
   { id: "proposals", label: "My proposals" },
+  { id: "assigned", label: "Assigned" },
   { id: "invites", label: "Invites" },
 ];
 
@@ -29,21 +31,30 @@ function money(n: number) {
   return `₹${Number(n).toLocaleString("en-IN")}`;
 }
 
+function defaultTab(): Tab {
+  return getMode() === "business" ? "posted" : "open";
+}
+
 function WorkBoard() {
   const { user, loading: authLoading } = useRequireAuth();
+  const { tree } = useCategories();
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
   const initial = searchParams.get("tab");
-  const [tab, setTab] = useState<Tab>(isTab(initial) ? initial : "open");
+  const [tab, setTab] = useState<Tab>(isTab(initial) ? initial : defaultTab());
   const [jobs, setJobs] = useState<Job[]>([]);
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [category, setCategory] = useState("All");
+  const [subcategory, setSubcategory] = useState("All");
   const [status, setStatus] = useState("open");
   const [draft, setDraft] = useState("");
   const [search, setSearch] = useState("");
+  const categoryOptions = categoryFilterNames(tree);
+  const subcategoryOptions =
+    category === "All" ? [] : ["All", ...subcategoriesFor(tree, category)];
 
   useEffect(() => {
     const t = searchParams.get("tab");
@@ -53,7 +64,7 @@ function WorkBoard() {
   function selectTab(next: Tab) {
     setTab(next);
     const params = new URLSearchParams(searchParams.toString());
-    if (next === "open") params.delete("tab");
+    if (next === defaultTab()) params.delete("tab");
     else params.set("tab", next);
     const q = params.toString();
     router.replace(q ? `${pathname}?${q}` : pathname, { scroll: false });
@@ -96,6 +107,8 @@ function WorkBoard() {
             limit: 50,
             status: status || undefined,
             category: category === "All" ? undefined : category,
+            subcategory:
+              category !== "All" && subcategory !== "All" ? subcategory : undefined,
             q: search || undefined,
           });
           if (!cancelled) {
@@ -116,7 +129,7 @@ function WorkBoard() {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, user, tab, category, status, search]);
+  }, [authLoading, user, tab, category, subcategory, status, search]);
 
   if (authLoading || !user) {
     return (
@@ -127,25 +140,28 @@ function WorkBoard() {
   }
 
   return (
-    <div className="app-page">
-      <div className="dash-head">
-        <div>
-          <div className="micro">Work board</div>
-          <h1 className="dash-title">Work</h1>
+    <div className="work-shell">
+      <div className="dash-topline">
+        <div className="page-head">
+          <div className="eyebrow">Work board</div>
+          <h1>Work</h1>
+          <p className="sub">
+            Browse open briefs, manage what you posted, and track proposals in one place.
+          </p>
         </div>
-        <Link href="/work/new" className="btn-join">
-          Post work
+        <Link href="/work/new" className="btn btn-primary">
+          ＋ Post a new brief
         </Link>
       </div>
 
-      <div className="ledger-tabs" role="tablist" aria-label="Work">
+      <div className="work-tabs" role="tablist" aria-label="Work">
         {TABS.map(({ id, label }) => (
           <button
             key={id}
             type="button"
             role="tab"
             aria-selected={tab === id}
-            className={`ledger-tab${tab === id ? " on" : ""}`}
+            className={`work-tab${tab === id ? " on" : ""}`}
             onClick={() => selectTab(id)}
           >
             {label}
@@ -154,13 +170,13 @@ function WorkBoard() {
       </div>
 
       {tab === "open" ? (
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 18 }}>
+        <div className="work-filters">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               setSearch(draft.trim());
             }}
-            style={{ display: "flex", gap: 8, flex: "1 1 240px", maxWidth: 360 }}
+            style={{ display: "flex", gap: 8, flex: "1 1 240px", maxWidth: 380 }}
           >
             <input
               className="input-field"
@@ -171,27 +187,57 @@ function WorkBoard() {
               aria-label="Search work"
               maxLength={80}
             />
-            <button type="submit" className="btn-dark">
+            <button type="submit" className="btn btn-secondary btn-small">
               Search
             </button>
           </form>
-          <select className="input-field" value={status} onChange={(e) => setStatus(e.target.value)} style={{ maxWidth: 160 }} aria-label="Filter by status">
+          <select
+            className="input-field"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            style={{ maxWidth: 160 }}
+            aria-label="Filter by status"
+          >
             <option value="open">Open</option>
             <option value="">Any status</option>
             <option value="assigned">Assigned</option>
             <option value="closed">Closed</option>
           </select>
-          <select className="input-field" value={category} onChange={(e) => setCategory(e.target.value)} style={{ maxWidth: 200 }} aria-label="Filter by category">
-            {JOB_CATEGORY_FILTERS.map((c) => (
+          <select
+            className="input-field"
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              setSubcategory("All");
+            }}
+            style={{ maxWidth: 200 }}
+            aria-label="Filter by category"
+          >
+            {categoryOptions.map((c) => (
               <option key={c} value={c}>
                 {c}
               </option>
             ))}
           </select>
+          {subcategoryOptions.length > 1 ? (
+            <select
+              className="input-field"
+              value={subcategory}
+              onChange={(e) => setSubcategory(e.target.value)}
+              style={{ maxWidth: 200 }}
+              aria-label="Filter by subcategory"
+            >
+              {subcategoryOptions.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          ) : null}
         </div>
       ) : null}
 
-      {error ? <p style={{ marginBottom: 16, color: "var(--color-destructive)" }}>{error}</p> : null}
+      {error ? <p className="admin-banner">{error}</p> : null}
 
       {loading ? (
         <LedgerSkeleton />
@@ -204,14 +250,19 @@ function WorkBoard() {
             action="Browse open work"
           />
         ) : (
-          <div className="dash-board">
+          <div className="work-list">
             {proposals.map((p) => (
-              <Link key={p._id} href={`/work/${p.jobId}`} className="dash-list-row">
+              <Link key={p._id} href={`/work/${p.jobId}`} className="job-row">
                 <div>
-                  <div className="name">Proposal · {money(p.proposedPrice)}</div>
-                  <div className="micro" style={{ marginTop: 4 }}>
-                    {p.coverLetter.slice(0, 80)}
-                    {p.coverLetter.length > 80 ? "…" : ""}
+                  <h4 className="job-title">
+                    {p.jobTitle || "Job"} · {money(p.proposedPrice)}
+                  </h4>
+                  <div className="job-meta">
+                    <span>{p.jobCity || "India"}</span>
+                    <span>
+                      {p.coverLetter.slice(0, 60)}
+                      {p.coverLetter.length > 60 ? "…" : ""}
+                    </span>
                   </div>
                 </div>
                 <Ticket status={p.status} />
@@ -243,26 +294,18 @@ function WorkBoard() {
           action={tab === "assigned" || tab === "invites" ? "Browse open work" : "Post work"}
         />
       ) : (
-        <div className="dash-board">
+        <div className="work-list">
           {jobs.map((job) => (
-            <Link key={job._id} href={`/work/${job._id}`} className="dash-list-row">
-              <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-                {job.imageUrls?.[0] ? (
-                  <img
-                    src={job.imageUrls[0]}
-                    alt=""
-                    style={{ width: 56, height: 72, objectFit: "contain", background: "var(--color-paper2)" }}
-                  />
-                ) : null}
-                <div>
-                <div className="name">{job.title}</div>
-                <div className="micro" style={{ marginTop: 4 }}>
-                  {job.category}
-                  {job.city ? ` · ${job.city}` : ""}
-                </div>
+            <Link key={job._id} href={`/work/${job._id}`} className="job-row">
+              <div>
+                <h4 className="job-title">{job.title}</h4>
+                <div className="job-meta">
+                  <span>{job.category}</span>
+                  {job.subcategory ? <span>{job.subcategory}</span> : null}
+                  {job.city ? <span>{job.city}</span> : null}
                 </div>
               </div>
-              <div className="amt">{money(job.budget)}</div>
+              <div className="job-price">{money(job.budget)}</div>
               <Ticket status={jobExpired(job) ? "expired" : job.status} />
             </Link>
           ))}

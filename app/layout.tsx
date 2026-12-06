@@ -1,11 +1,25 @@
 import type { Metadata, Viewport } from "next";
+import { DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
-import { Cursor } from "@/components/cursor";
 import { SheetTransition } from "@/components/sheet-transition";
 import { JoinModal } from "@/components/join-modal";
 import { Shell } from "@/components/shell";
 import { SITE, siteUrl } from "@/lib/seo";
+
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-playfair",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -56,8 +70,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F4F1E9" },
-    { media: "(prefers-color-scheme: dark)", color: "#141413" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f6f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0c3937" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -65,12 +79,9 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={SITE.language}>
-      <head>
-      </head>
-      <body className="min-h-screen overflow-x-hidden bg-[var(--color-paper)]">
+    <html lang={SITE.language} className={`${dmSans.variable} ${playfair.variable}`}>
+      <body className="min-h-screen overflow-x-hidden font-sans antialiased">
         <AuthProvider>
-          <Cursor />
           <SheetTransition />
           <div className="page-container">
             <Shell>{children}</Shell>

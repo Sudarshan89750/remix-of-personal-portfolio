@@ -1,17 +1,24 @@
 import type { MetadataRoute } from "next";
+import { LOANS } from "@/lib/loans";
 import { siteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-const ROUTES: { 
+const ROUTES: {
   path: string;
   changeFrequency: MetadataRoute.Sitemap[0]["changeFrequency"];
   priority: number;
 }[] = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
+  { path: "/browse", changeFrequency: "daily", priority: 0.9 },
   { path: "/about", changeFrequency: "monthly", priority: 0.8 },
   { path: "/contact", changeFrequency: "yearly", priority: 0.5 },
   { path: "/loans", changeFrequency: "monthly", priority: 0.8 },
+  ...LOANS.map((loan) => ({
+    path: `/loans/${loan.slug}`,
+    changeFrequency: "monthly" as const,
+    priority: 0.7,
+  })),
   { path: "/business", changeFrequency: "monthly", priority: 0.85 },
   { path: "/signup", changeFrequency: "monthly", priority: 0.7 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },

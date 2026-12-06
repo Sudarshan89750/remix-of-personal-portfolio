@@ -28,7 +28,7 @@ export default function NotFound() {
       </h1>
       <p style={{ marginTop: 18, maxWidth: "42ch", color: "var(--color-soft)", fontSize: 16, lineHeight: 1.7 }}>
         The link is wrong, or the page was never published. Jobs, proposals, and the talent directory are live.
-        Payments, chat, community, and the marketplace are upcoming.
+        On-site payments, community, and the marketplace are upcoming.
       </p>
       <div style={{ marginTop: 32, display: "flex", flexWrap: "wrap", gap: 16 }}>
         <Link href="/" className="btn-dark">

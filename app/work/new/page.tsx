@@ -1,22 +1,26 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { jobsApi, ApiError } from "@/lib/api";
 import { useRequireAuth } from "@/lib/use-require-auth";
 import { Spinner } from "@/components/ui";
 import { DigitField } from "@/components/digit-field";
-import { JOB_CATEGORIES } from "@/lib/categories";
+import { categoryNames, subcategoriesFor } from "@/lib/categories";
+import { useCategories } from "@/lib/use-categories";
 import { BidBar } from "@/components/bid-bar";
 import { signalSuccess } from "@/lib/signal";
 
 export default function NewWorkPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useRequireAuth();
+  const { tree } = useCategories();
+  const names = useMemo(() => categoryNames(tree), [tree]);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] = useState<string>(JOB_CATEGORIES[0]);
+  const [category, setCategory] = useState<string>("");
+  const [subcategory, setSubcategory] = useState("");
   const [budget, setBudget] = useState("");
   const [city, setCity] = useState("");
   const [eventDate, setEventDate] = useState("");
@@ -26,12 +30,26 @@ export default function NewWorkPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (!category && names[0]) setCategory(names[0]);
+  }, [category, names]);
+
+  const subs = useMemo(() => subcategoriesFor(tree, category), [tree, category]);
+
+  useEffect(() => {
+    if (subcategory && !subs.includes(subcategory)) setSubcategory("");
+  }, [subs, subcategory]);
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
     const amount = Number(budget);
-    if (!title.trim() || !description.trim() || !Number.isFinite(amount) || amount <= 0) {
-      setError("Title, description, and a valid budget are required.");
+    if (!title.trim() || !description.trim()) {
+      setError("Title and description are required.");
+      return;
+    }
+    if (!budget.trim() || !Number.isFinite(amount) || amount <= 0) {
+      setError("Enter a budget greater than zero.");
       return;
     }
     if (files.length > 4) {
@@ -57,6 +75,7 @@ export default function NewWorkPage() {
         title: title.trim(),
         description: description.trim(),
         category,
+        subcategory: subcategory || undefined,
         budget: amount,
         city: city.trim() || undefined,
         eventDate: eventDate || undefined,
@@ -67,7 +86,13 @@ export default function NewWorkPage() {
       signalSuccess();
       router.push(`/work/${job._id}`);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not create job.");
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : err instanceof Error
+            ? err.message
+            : "Could not create job.";
+      setError(message);
     } finally {
       setBusy(false);
     }
@@ -104,7 +129,7 @@ export default function NewWorkPage() {
             style={{ marginTop: 8, width: "100%" }}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. Wedding photographer — Jaipur"
+            placeholder="e.g. Reel editor + captions — Mumbai · 10 videos"
             maxLength={140}
             required
           />
@@ -128,17 +153,38 @@ export default function NewWorkPage() {
               className="input-field"
               style={{ marginTop: 8, width: "100%" }}
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                setSubcategory("");
+              }}
+              required
             >
-              {JOB_CATEGORIES.map((c) => (
+              {names.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
               ))}
             </select>
           </label>
-          <DigitField label="Budget (INR)" value={budget} onChange={setBudget} />
+          <label>
+            <span className="meta">Subcategory {subs.length ? "" : "(optional)"}</span>
+            <select
+              className="input-field"
+              style={{ marginTop: 8, width: "100%" }}
+              value={subcategory}
+              onChange={(e) => setSubcategory(e.target.value)}
+              disabled={!subs.length}
+            >
+              <option value="">{subs.length ? "Select subcategory" : "No subcategories yet"}</option>
+              {subs.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
+        <DigitField label="Budget (INR)" value={budget} onChange={setBudget} />
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
           <label>
             <span className="meta">City (optional)</span>
@@ -196,12 +242,12 @@ export default function NewWorkPage() {
           />
         </label>
         {error ? <p style={{ color: "var(--color-destructive)", fontSize: 14 }}>{error}</p> : null}
+        <BidBar label="Budget" amount={Number(budget) > 0 ? Number(budget) : null}>
+          <button type="submit" className="btn-dark" disabled={busy} style={{ opacity: busy ? 0.7 : 1 }}>
+            {busy ? "Publishing…" : "Publish"}
+          </button>
+        </BidBar>
       </form>
-      <BidBar label="Budget" amount={Number(budget) > 0 ? Number(budget) : null}>
-        <button type="submit" form="new-job" className="btn-dark" disabled={busy} style={{ opacity: busy ? 0.7 : 1 }}>
-          {busy ? "Publishing…" : "Publish"}
-        </button>
-      </BidBar>
     </div>
   );
 }

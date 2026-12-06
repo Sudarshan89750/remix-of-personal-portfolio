@@ -43,7 +43,7 @@ export function JoinModal() {
     previouslyFocused.current?.focus?.();
   };
 
-  const handleRoleSelect = (role: HourMode) => {
+  const handleRoleSelect = (role: Exclude<HourMode, "admin">) => {
     setMode(role);
     handleClose();
     const next = role === "business" ? "/work/new" : "/work";
@@ -102,7 +102,7 @@ export function JoinModal() {
         <div className="modal-label">Create an account</div>
 
         <h2 id={titleId} className="modal-title">
-          Photographer
+          Creator
           <br />
           <em>or client?</em>
         </h2>
@@ -110,7 +110,7 @@ export function JoinModal() {
         <div className="role-grid">
           <button type="button" className="role" onClick={() => handleRoleSelect("talent")}>
             <div className="role-small">Apply to jobs</div>
-            <div className="role-name">Photographer</div>
+            <div className="role-name">Creator</div>
           </button>
 
           <button type="button" className="role" onClick={() => handleRoleSelect("business")}>

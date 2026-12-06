@@ -1,6 +1,6 @@
 "use client";
 
-export type HourMode = "talent" | "business";
+export type HourMode = "talent" | "business" | "admin";
 
 const MODE_KEY = "pg_mode";
 
@@ -9,7 +9,8 @@ export const HOUR_MODE_CHANGE_EVENT = "hour:mode-change";
 export function getMode(): HourMode {
   if (typeof window === "undefined") return "talent";
   const v = localStorage.getItem(MODE_KEY);
-  return v === "business" ? "business" : "talent";
+  if (v === "business" || v === "admin") return v;
+  return "talent";
 }
 
 export function setMode(mode: HourMode): void {
@@ -19,5 +20,7 @@ export function setMode(mode: HourMode): void {
 }
 
 export function modeLabel(mode: HourMode): string {
-  return mode === "business" ? "Business" : "Talent";
+  if (mode === "business") return "Business";
+  if (mode === "admin") return "Admin";
+  return "Talent";
 }

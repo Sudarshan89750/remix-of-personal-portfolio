@@ -27,7 +27,6 @@ function SignupForm() {
   const [busy, setBusy] = useState(false);
   const next = safeNext(params.get("next"));
   const typeParam = params.get("type");
-  // Admin is never a signup path — only talent | business (DB also rejects admin via trigger)
   const type: HourMode = typeParam === "business" ? "business" : "talent";
 
   useEffect(() => {
@@ -35,6 +34,10 @@ function SignupForm() {
   }, [type]);
 
   const destination = params.get("next") ? next : type === "business" ? "/work/new" : "/work";
+  const typeLabel = type === "business" ? "business" : "talent";
+  const switchHref = `/signup?type=${type === "talent" ? "business" : "talent"}${
+    params.get("next") ? `&next=${encodeURIComponent(next)}` : ""
+  }`;
 
   async function onCode(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -88,136 +91,135 @@ function SignupForm() {
     }
   }
 
-  const typeLabel = type === "business" ? "business" : "talent";
-  const typeDesc =
-    type === "business"
-      ? "Find people for your projects, campaigns, and shifts."
-      : "Find work on your terms — campaigns, events, hospitality, retail, creative.";
-
   return (
-    <div
-      className="auth-split"
-      style={{
-        minHeight: "70vh",
-        display: "grid",
-        gridTemplateColumns: "1fr 1.1fr",
-        gap: 40,
-        alignItems: "stretch",
-        padding: "48px 36px",
-      }}
-    >
-      <div style={{ maxWidth: 480, alignSelf: "center" }}>
-        <div className="micro" style={{ marginBottom: 18 }}>
-          Join / {typeLabel} / N° 001
-        </div>
-        <h1
-          style={{
-            fontFamily: "var(--font-serif)",
-            fontWeight: 400,
-            fontSize: "clamp(42px,4.5vw,64px)",
-            lineHeight: 0.9,
-            letterSpacing: "-.02em",
-          }}
-        >
-          Join PhotoGigs.
-        </h1>
-        <p className="meta" style={{ marginTop: 18, fontSize: 13, lineHeight: 1.7, maxWidth: 400, color: "var(--color-soft)", textTransform: "none", letterSpacing: "normal" }}>
-          {typeDesc}
-        </p>
-        <p style={{ marginTop: 16, fontSize: 13, color: "var(--color-soft)" }}>
-          Have an account?{" "}
-          <Link href={`/login?next=${encodeURIComponent(next)}`} style={{ borderBottom: "1px solid var(--color-soft)" }}>
-            Sign in
-          </Link>
-        </p>
-
-        {pending ? (
-          <form onSubmit={onCode} style={{ marginTop: 32, display: "flex", flexDirection: "column", gap: 18 }}>
-            <FieldError>{error}</FieldError>
-            <p style={{ fontSize: 14, lineHeight: 1.6 }}>We sent a code to {pending}. Enter it to finish.</p>
-            <Input
-              name="code"
-              label="Code"
-              required
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{6,8}"
-              maxLength={8}
-              placeholder="123456"
-            />
-            <Button type="submit" variant="join" size="lg" fullWidth disabled={busy}>
-              {busy ? <Spinner /> : <>Confirm and continue</>}
-            </Button>
-            <button
-              type="button"
-              onClick={() => {
-                setPending("");
-                setError("");
-              }}
-              style={{ fontSize: 14, color: "var(--color-soft)", textAlign: "left" }}
-            >
-              Use a different email
-            </button>
-          </form>
-        ) : (
-        <form onSubmit={onSubmit} style={{ marginTop: 32, display: "flex", flexDirection: "column", gap: 18 }}>
-          <FieldError>{error}</FieldError>
-          {notice ? (
-            <p style={{ fontSize: 14, lineHeight: 1.6 }}>{notice}</p>
-          ) : null}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-            <Input name="firstName" label="First name" required autoComplete="given-name" placeholder="Ananya" />
-            <Input name="lastName" label="Last name" required autoComplete="family-name" placeholder="Patel" />
-          </div>
-          <Input name="email" label="Email" type="email" required autoComplete="email" placeholder="you@example.com" />
-          <Input
-            name="password"
-            label="Password"
-            type="password"
-            required
-            autoComplete="new-password"
-            placeholder="8+ characters"
-          />
-          <p style={{ fontSize: 16, lineHeight: 1.5, color: "var(--color-soft)" }}>
+    <div className="pg-auth">
+      <div className="pg-auth-shell">
+        <aside className="pg-auth-aside">
+          <h2>
             {type === "business"
-              ? "We email a code to confirm the address, then you can post a gig."
-              : "We email a code to confirm the address, then you can browse open gigs and apply."}
+              ? "Hire creative people for the work you need done."
+              : "Find briefs that fit your craft and rate."}
+          </h2>
+          <p>
+            {type === "business"
+              ? "Post the brief, read proposals, accept one. You pay each other off-site."
+              : "Build a profile, browse open jobs, and send a clear proposal."}
           </p>
-          <Button type="submit" variant="join" size="lg" fullWidth disabled={busy}>
-            {busy ? <Spinner /> : <>Create {typeLabel} account</>}
-          </Button>
-          <p style={{ fontSize: 16, lineHeight: 1.5, color: "var(--color-soft)" }}>
-            Joining as {typeLabel}.{" "}
-            <Link
-              href={`/signup?type=${type === "talent" ? "business" : "talent"}${params.get("next") ? `&next=${encodeURIComponent(next)}` : ""}`}
-              style={{ borderBottom: "1px solid var(--color-soft)" }}
-            >
-              Switch to {type === "talent" ? "business" : "talent"}
-            </Link>
-          </p>
-        </form>
-        )}
-      </div>
+          <div className="pg-auth-points">
+            <span>One account works both sides</span>
+            <span>City, date, budget up front</span>
+            <span>No invented metrics or fake hires</span>
+          </div>
+        </aside>
 
-      <div style={{ position: "relative", alignSelf: "stretch", minHeight: 560 }}>
-        <div className="editorial-label" style={{ left: "auto", right: 22, top: 22, bottom: "auto" }}>
-          Sign up / {typeLabel} / 01
+        <div className="pg-auth-main">
+          <p className="pg-auth-kicker">Get started</p>
+          <h1>Create account</h1>
+          <p className="pg-auth-lead">
+            Already have one?{" "}
+            <Link href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link>
+          </p>
+
+          {pending ? (
+            <form onSubmit={onCode} className="pg-auth-form">
+              <FieldError>{error}</FieldError>
+              <p className="pg-auth-note">
+                We sent a code to <strong>{pending}</strong>. Enter it to finish.
+              </p>
+              <Input
+                name="code"
+                label="Code"
+                required
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6,8}"
+                maxLength={8}
+                placeholder="123456"
+              />
+              <Button type="submit" variant="join" size="lg" fullWidth disabled={busy}>
+                {busy ? <Spinner /> : "Confirm and continue"}
+              </Button>
+              <button
+                type="button"
+                className="pg-auth-back"
+                onClick={() => {
+                  setPending("");
+                  setError("");
+                }}
+              >
+                Use a different email
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={onSubmit} className="pg-auth-form">
+              <div className="pg-auth-toggle" role="tablist" aria-label="Account type">
+                <Link
+                  href={`/signup?type=talent${params.get("next") ? `&next=${encodeURIComponent(next)}` : ""}`}
+                  className={type === "talent" ? "is-active" : undefined}
+                  role="tab"
+                  aria-selected={type === "talent"}
+                >
+                  Talent
+                </Link>
+                <Link
+                  href={`/signup?type=business${params.get("next") ? `&next=${encodeURIComponent(next)}` : ""}`}
+                  className={type === "business" ? "is-active" : undefined}
+                  role="tab"
+                  aria-selected={type === "business"}
+                >
+                  Business
+                </Link>
+              </div>
+
+              <FieldError>{error}</FieldError>
+              {notice ? <p className="pg-auth-note">{notice}</p> : null}
+
+              <div className="pg-auth-row">
+                <Input
+                  name="firstName"
+                  label="First name"
+                  required
+                  autoComplete="given-name"
+                  placeholder="Ananya"
+                />
+                <Input
+                  name="lastName"
+                  label="Last name"
+                  required
+                  autoComplete="family-name"
+                  placeholder="Patel"
+                />
+              </div>
+              <Input
+                name="email"
+                label="Email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="you@example.com"
+              />
+              <Input
+                name="password"
+                label="Password"
+                type="password"
+                required
+                autoComplete="new-password"
+                placeholder="8+ characters"
+              />
+              <p className="pg-auth-note">
+                {type === "business"
+                  ? "We email a code to confirm the address, then you can post a brief."
+                  : "We email a code to confirm the address, then you can browse and apply."}
+              </p>
+              <Button type="submit" variant="join" size="lg" fullWidth disabled={busy}>
+                {busy ? <Spinner /> : `Create ${typeLabel} account`}
+              </Button>
+              <p className="pg-auth-switch">
+                Prefer the other side? <Link href={switchHref}>Switch to {type === "talent" ? "business" : "talent"}</Link>
+              </p>
+            </form>
+          )}
         </div>
-        <img
-          src={
-            type === "business"
-              ? "https://images.pexels.com/photos/3184292/pexels-photo-3184292.jpeg?auto=compress&cs=tinysrgb&w=1400"
-              : "https://images.pexels.com/photos/2777898/pexels-photo-2777898.jpeg?auto=compress&cs=tinysrgb&w=1400"
-          }
-          alt={type === "business" ? "Creative team at work" : "Talent on location"}
-          style={{
-            width: "100%",
-            height: "100%",
-            minHeight: 560,
-            objectFit: "cover",
-            filter: "saturate(1.08)",
-          }}
-        />
       </div>
     </div>
   );

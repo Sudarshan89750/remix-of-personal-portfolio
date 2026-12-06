@@ -1,6 +1,6 @@
 import { JsonLd } from "@/components/json-ld";
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_LABEL } from "@/lib/contact";
-import { pageMetadata, siteUrl } from "@/lib/seo";
+import { breadcrumbJsonLd, pageMetadata, siteUrl } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Contact",
@@ -13,20 +13,26 @@ export default function ContactPage() {
   return (
     <div className="hour-page" style={{ minHeight: "100vh" }}>
       <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "ContactPage",
-          name: "Contact PhotoGigs",
-          description: "Email and phone for PhotoGigs.",
-          url: `${siteUrl()}/contact`,
-          mainEntity: {
-            "@type": "Organization",
-            name: "PhotoGigs",
-            email: CONTACT_EMAIL,
-            telephone: CONTACT_PHONE,
-            areaServed: "IN",
+        data={[
+          {
+            "@context": "https://schema.org",
+            "@type": "ContactPage",
+            name: "Contact PhotoGigs",
+            description: "Email and phone for PhotoGigs.",
+            url: `${siteUrl()}/contact`,
+            mainEntity: {
+              "@type": "Organization",
+              name: "PhotoGigs",
+              email: CONTACT_EMAIL,
+              telephone: CONTACT_PHONE,
+              areaServed: "IN",
+            },
           },
-        }}
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Contact", path: "/contact" },
+          ]),
+        ]}
       />
       <div style={{ padding: "clamp(48px, 8vw, 80px) clamp(20px, 4vw, 48px) 96px", maxWidth: "720px" }}>
         <div className="micro">Contact / 01</div>

@@ -225,7 +225,7 @@ export function HomeScroll({ children }: HomeScrollProps) {
   );
 
   return (
-    <div ref={rootRef} className="home-scroll overflow-x-hidden w-full max-w-full">
+    <div ref={rootRef} className="home-scroll bb-home overflow-x-hidden w-full max-w-full">
       {children}
     </div>
   );

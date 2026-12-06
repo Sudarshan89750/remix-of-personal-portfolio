@@ -9,15 +9,17 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "dark" | "join";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[2px] font-mono uppercase tracking-[0.14em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ink)] disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap";
+  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full font-sans text-[13px] font-semibold tracking-[-0.01em] transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-coral)] disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap";
 
 const variants: Record<Variant, string> = {
-  dark: "bg-[var(--color-brass)] text-[var(--color-ink)] text-[11px] px-5 py-3.5 gap-3 hover:bg-[var(--color-brass-deep)]",
-  join: "bg-[var(--color-brass)] text-[var(--color-ink)] text-[11px] px-5 py-3 hover:bg-[var(--color-brass-deep)]",
-  secondary: "border border-[var(--color-line)] text-[var(--color-ink)] text-[11px] px-5 py-3.5 hover:border-[var(--color-ink)] hover:bg-[var(--color-paper2)] active:bg-[var(--color-paper2)]",
-  ghost: "text-[var(--color-soft)] text-[11px] px-3 py-2 hover:border-b hover:border-[var(--color-ink)] active:opacity-70",
-  danger: "border border-[var(--color-destructive)]/40 text-[var(--color-destructive)] text-[11px] px-5 py-3.5 hover:bg-[var(--color-destructive)]/10 active:bg-[var(--color-destructive)]/20",
-  primary: "bg-[var(--color-brass)] text-[var(--color-ink)] text-[11px] px-5 py-3.5 hover:bg-[var(--color-brass-deep)]",
+  dark: "bg-[var(--color-coral)] text-[var(--color-primary-foreground)] px-5 py-3.5 gap-3 hover:bg-[var(--color-coral-deep)]",
+  join: "bg-[var(--color-coral)] text-[var(--color-primary-foreground)] px-5 py-3 hover:bg-[var(--color-coral-deep)]",
+  secondary:
+    "border border-[var(--color-line)] bg-[var(--color-paper-bright)] text-[var(--color-ink)] px-5 py-3.5 hover:border-[var(--color-coral)] hover:bg-[var(--color-mint-soft)] active:bg-[var(--color-mint)]",
+  ghost: "text-[var(--color-soft)] px-3 py-2 hover:text-[var(--color-coral)] active:opacity-70",
+  danger:
+    "border border-[var(--color-destructive)]/40 text-[var(--color-destructive)] px-5 py-3.5 hover:bg-[var(--color-destructive)]/10 active:bg-[var(--color-destructive)]/20",
+  primary: "bg-[var(--color-coral)] text-[var(--color-primary-foreground)] px-5 py-3.5 hover:bg-[var(--color-coral-deep)]",
 };
 
 const sizes: Record<Size, string> = {
@@ -148,28 +150,26 @@ export function Avatar({
   return (
     <div
       className={clsx(
-        "relative shrink-0 overflow-hidden rounded-[3px] ring-1 ring-[var(--color-line)] card-shell",
+        "relative shrink-0 overflow-hidden rounded-none ring-1 ring-[var(--color-line)]",
         dims[size],
         className
       )}
     >
-      <div className="card-shell h-full w-full overflow-hidden">
-        {src ? (
-          <img src={src} alt={name} className="h-full w-full object-cover" style={{ filter: "saturate(1.08)" }} />
-        ) : (
-          <div
-            aria-hidden
-            className="flex h-full w-full items-center justify-center bg-[var(--color-paper2)] font-sans text-[11px] font-medium tracking-[0.14em] text-[var(--color-soft)]"
-          >
-            {name
-              .split(" ")
-              .map((n) => n[0])
-              .slice(0, 2)
-              .join("")
-              .toUpperCase() || "PG"}
-          </div>
-        )}
-      </div>
+      {src ? (
+        <img src={src} alt={name} className="h-full w-full object-cover" style={{ filter: "saturate(1.08)" }} />
+      ) : (
+        <div
+          aria-hidden
+          className="flex h-full w-full items-center justify-center bg-[var(--color-paper2)] font-sans text-[11px] font-medium tracking-[0.14em] text-[var(--color-soft)]"
+        >
+          {name
+            .split(" ")
+            .map((n) => n[0])
+            .slice(0, 2)
+            .join("")
+            .toUpperCase() || "PG"}
+        </div>
+      )}
     </div>
   );
 }
@@ -237,38 +237,25 @@ export function PhotoCard({
   children,
   className,
   href,
-  elevated = false,
 }: {
   children: ReactNode;
   className?: string;
   href?: string;
+  /** @deprecated Lift/shadow hover removed — DESIGN.md sharp plates stay flat. */
   elevated?: boolean;
 }) {
+  const plate = clsx(
+    "card-shell flex flex-col overflow-hidden transition-[border-color,background-color] duration-200",
+    className
+  );
   if (href) {
     return (
-      <Link
-        href={href}
-        className={clsx(
-          "card-shell flex flex-col overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]",
-          elevated && "hover:shadow-[0_20px_48px_-12px_rgba(20,20,19,0.15)] hover:-translate-y-1",
-          className
-        )}
-      >
-        <div className="card-shell flex flex-col h-full">{children}</div>
+      <Link href={href} className={plate}>
+        {children}
       </Link>
     );
   }
-  return (
-    <article
-      className={clsx(
-        "card-shell flex flex-col overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]",
-        elevated && "hover:shadow-[0_20px_48px_-12px_rgba(20,20,19,0.15)] hover:-translate-y-1",
-        className
-      )}
-    >
-      <div className="card-shell flex flex-col h-full">{children}</div>
-    </article>
-  );
+  return <article className={plate}>{children}</article>;
 }
 
 PhotoCard.displayName = "PhotoCard";
@@ -288,13 +275,13 @@ export function FilmFrame({
   return (
     <div
       className={clsx(
-        "film-frame card-shell",
+        "film-frame",
         isActive && "active",
         isNeighbor && "neighbor",
         className
       )}
     >
-      <div className="card-shell">{children}</div>
+      {children}
     </div>
   );
 }
@@ -313,7 +300,7 @@ export function ReticleCorners({ visible = false, className }: { visible?: boole
   );
 }
 
-/* Navigation pill — floating glass (legacy) */
+/* Navigation pill */
 export function NavPill({ children, className, style, ...rest }: { children: ReactNode; className?: string; style?: React.CSSProperties; [key: string]: any }) {
   return (
     <nav className={clsx("nav-pill", className)} style={style} {...rest}>

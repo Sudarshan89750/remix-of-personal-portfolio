@@ -17,12 +17,21 @@ export function LoanApply({ product }: { product: LoanProduct }) {
   if (loading) return null;
 
   if (!user) {
+    const next = encodeURIComponent(`/loans/${product.slug}`);
     return (
-      <p style={{ marginTop: 28, fontSize: 16, lineHeight: 1.6 }}>
-        <Link href={`/login?next=/loans/${product.slug}`} className="btn-dark">
-          Sign in to apply
-        </Link>
-      </p>
+      <div style={{ marginTop: 28, display: "flex", flexDirection: "column", gap: 14, maxWidth: 420 }}>
+        <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, color: "var(--color-soft)" }}>
+          You need a PhotoGigs account to file a loan request. Browsing products stays public.
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+          <Link href={`/login?next=${next}`} className="btn-dark">
+            Sign in to apply
+          </Link>
+          <Link href={`/signup?next=${next}`} className="btn-secondary" style={{ display: "inline-flex", alignItems: "center" }}>
+            Create an account
+          </Link>
+        </div>
+      </div>
     );
   }
 

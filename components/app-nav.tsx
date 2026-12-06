@@ -2,192 +2,227 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  SquaresFour,
-  Briefcase,
-  UsersThree,
-  Bank,
-  Plus,
-  Bell,
-  GearSix,
-  SignOut,
-  ShieldCheck,
-} from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { notificationsApi } from "@/lib/api";
-import { setMode, type HourMode } from "@/lib/mode";
-import { useHourMode } from "@/lib/use-hour-mode";
 import { initials } from "@/lib/types";
-import { GooeySearch } from "@/components/gooey-search";
+import { getMode, setMode, HOUR_MODE_CHANGE_EVENT, type HourMode } from "@/lib/mode";
+import { WorkspaceSwitch } from "@/components/workspace-switch";
+import "@/app/dashboard-shell.css";
 
-const RAIL = [
-  { href: "/dashboard", label: "Overview", Icon: SquaresFour },
-  { href: "/work", label: "Work", Icon: Briefcase },
-  { href: "/talent", label: "Talent", Icon: UsersThree },
-  { href: "/loans", label: "Loans", Icon: Bank },
-] as const;
+type NavItem = { href: string; label: string; ico: string };
 
-const TABS = [
-  { href: "/dashboard", label: "Overview" },
-  { href: "/work", label: "Work" },
-  { href: "/talent", label: "Talent" },
-  { href: "/loans", label: "Loans" },
-  { href: "/profile", label: "Profile" },
-] as const;
+const TALENT_NAV: NavItem[] = [
+  { href: "/dashboard", label: "Overview", ico: "⌂" },
+  { href: "/work", label: "Find work", ico: "⌕" },
+  { href: "/talent", label: "Creators", ico: "◉" },
+  { href: "/loans", label: "Loans", ico: "▣" },
+  { href: "/notifications", label: "Messages", ico: "✉" },
+  { href: "/profile", label: "My profile", ico: "◎" },
+];
 
-function isActive(pathname: string, href: string): boolean {
+const CLIENT_NAV: NavItem[] = [
+  { href: "/dashboard", label: "Overview", ico: "⌂" },
+  { href: "/work/new", label: "Post a job", ico: "＋" },
+  { href: "/work", label: "My jobs", ico: "▤" },
+  { href: "/talent", label: "Find talent", ico: "⌕" },
+  { href: "/loans", label: "Loans", ico: "▣" },
+  { href: "/notifications", label: "Messages", ico: "✉" },
+  { href: "/profile", label: "Company profile", ico: "◎" },
+];
+
+const ADMIN_NAV: NavItem[] = [
+  { href: "/admin", label: "Overview", ico: "⌂" },
+  { href: "/admin?tab=users", label: "Users", ico: "♙" },
+  { href: "/admin?tab=moderation", label: "Job moderation", ico: "▤" },
+  { href: "/admin?tab=proposals", label: "All proposals", ico: "↗" },
+  { href: "/admin?tab=categories", label: "Categories", ico: "▦" },
+  { href: "/admin?tab=loans", label: "Loan requests", ico: "▣" },
+  { href: "/admin?tab=reports", label: "Reports", ico: "⚑" },
+  { href: "/admin?tab=settings", label: "Platform settings", ico: "⚙" },
+];
+
+function isActive(pathname: string, href: string, search: string): boolean {
+  if (href.startsWith("/admin")) {
+    if (!pathname.startsWith("/admin")) return false;
+    const want = new URL(href, "http://local").searchParams.get("tab");
+    const have = new URLSearchParams(search).get("tab");
+    if (!want) return !have;
+    return have === want;
+  }
   if (href === "/dashboard") return pathname === "/dashboard";
+  if (href === "/work/new") return pathname === "/work/new";
+  if (href === "/work") return pathname === "/work" || (pathname.startsWith("/work/") && pathname !== "/work/new");
+  if (href === "/loans") return pathname === "/loans" || pathname.startsWith("/loans/");
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function AppNav({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useAuth();
-  const mode = useHourMode();
+  const { user, logout, loading: authLoading } = useAuth();
   const [unread, setUnread] = useState(0);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mode, setModeState] = useState<HourMode>(() => getMode());
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    /* Wait for auth before deciding workspace — avoid demoting admin mid-load */
+    if (authLoading) {
+      setModeState(getMode());
+      return;
+    }
+    const stored = getMode();
+    /* Non-admins cannot stay in admin workspace */
+    if (stored === "admin" && user?.role !== "admin") {
+      setMode("talent");
+      setModeState("talent");
+      return;
+    }
+    /* Visiting /admin as an admin should pin the admin workspace */
+    if (pathname.startsWith("/admin") && user?.role === "admin") {
+      if (stored !== "admin") setMode("admin");
+      setModeState("admin");
+      return;
+    }
+    setModeState(stored);
+  }, [authLoading, user, pathname]);
+
+  useEffect(() => {
+    function onModeChange() {
+      setModeState(getMode());
+    }
+    window.addEventListener(HOUR_MODE_CHANGE_EVENT, onModeChange);
+    return () => window.removeEventListener(HOUR_MODE_CHANGE_EVENT, onModeChange);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setSearch(window.location.search);
+  }, [pathname]);
 
   useEffect(() => {
     if (!user) return;
     notificationsApi.unreadCount().then(setUnread).catch(() => setUnread(0));
-  }, [user, pathname]);
+  }, [user]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        router.push("/search");
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+    setSidebarOpen(false);
+  }, [pathname]);
 
+  const isAdminUser = user?.role === "admin";
+  const preferAdmin = isAdminUser && mode === "admin";
+  const preferClient = !preferAdmin && mode === "business";
+  const nav = preferAdmin ? ADMIN_NAV : preferClient ? CLIENT_NAV : TALENT_NAV;
   const avatar = user
     ? initials({ first_name: user.first_name, last_name: user.last_name })
     : "PG";
+  const displayName =
+    `${user?.first_name ?? ""} ${user?.last_name ?? ""}`.trim() || "Account";
+
+  const switchValue: HourMode = preferAdmin ? "admin" : preferClient ? "business" : "talent";
+
+  function changeWorkspace(next: HourMode) {
+    if (next === "admin" && !isAdminUser) return;
+    setMode(next);
+    setModeState(next);
+    if (next === "admin") router.push("/admin");
+    else if (pathname.startsWith("/admin")) router.push("/dashboard");
+  }
 
   return (
-    <div className="app-shell">
-      <aside className="app-rail" aria-label="Primary">
-        <Link href="/work" className="app-rail-logo" aria-label="PhotoGigs">
-          P
-        </Link>
-
-        <nav className="app-rail-nav">
-          {(user?.role === "admin"
-            ? [...RAIL, { href: "/admin", label: "Admin", Icon: ShieldCheck }]
-            : [...RAIL]
-          ).map(({ href, label, Icon }) => {
-            const active = isActive(pathname, href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`app-rail-btn${active ? " active" : ""}`}
-                title={label}
-                aria-label={label}
-                aria-current={active ? "page" : undefined}
-              >
-                <Icon size={18} weight={active ? "fill" : "regular"} />
-                <span className="app-rail-label">{label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        <Link
-          href="/work/new"
-          className="app-rail-btn app-rail-add"
-          title="Post work"
-          aria-label="Post work"
-        >
-          <Plus size={18} weight="bold" />
-        </Link>
-      </aside>
-
-      <div className="app-stage">
-        <header className="app-top">
-          <Link href="/work" className="app-top-logo" aria-label="PhotoGigs home">
-            P
-          </Link>
-          <nav className="app-tabs" aria-label="Sections">
-            {TABS.map(({ href, label }) => {
-              const active = isActive(pathname, href);
-              return (
-                <Link key={href} href={href} className={`app-tab${active ? " active" : ""}`}>
-                  {label}
-                </Link>
-              );
-            })}
-            {user?.role === "admin" ? (
-              <Link
-                href="/admin"
-                className={`app-tab${isActive(pathname, "/admin") ? " active" : ""}`}
-              >
-                Admin
-              </Link>
-            ) : null}
-          </nav>
-
-          <div className="app-top-right">
-            <GooeySearch />
-
-            <div className="app-mode" role="group" aria-label="Mode">
-              {(["talent", "business"] as HourMode[]).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  className={`app-mode-btn${mode === m ? " active" : ""}`}
-                  onClick={() => setMode(m)}
-                >
-                  {m === "talent" ? "Talent" : "Business"}
-                </button>
-              ))}
-            </div>
-
-            <Link href="/work/new" className="app-import">
-              Post
-            </Link>
-
-            <Link
-              href="/notifications"
-              className="app-icon-btn"
-              aria-label={unread ? `${unread} notifications` : "Notifications"}
-            >
-              <Bell size={16} />
-              {unread > 0 ? <span className="app-badge">{unread > 9 ? "9+" : unread}</span> : null}
-            </Link>
-
-            <Link href="/subscription" className="app-icon-btn" aria-label="Subscription">
-              <GearSix size={16} />
-            </Link>
-
-            <Link href="/profile" className="app-avatar" title="Profile">
-              {user?.avatar_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={user.avatar_url} alt={`${user.first_name} profile photo`} />
-              ) : (
-                <span>{avatar}</span>
-              )}
-            </Link>
-
+    <div className="pg-dash">
+      <div className="app">
+        <header className="topbar">
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
             <button
               type="button"
-              className="app-icon-btn"
+              className="mobile-menu"
+              aria-label="Open navigation"
+              onClick={() => setSidebarOpen((v) => !v)}
+            >
+              ☰
+            </button>
+            <Link href={preferAdmin ? "/admin" : "/dashboard"} className="brand">
+              <div className="brandmark">P</div>
+              PhotoGigs
+            </Link>
+          </div>
+          <div className="top-actions">
+            <WorkspaceSwitch
+              value={switchValue}
+              showAdmin={isAdminUser}
+              onChange={changeWorkspace}
+            />
+            <Link href="/upcoming" className="btn btn-secondary btn-small">
+              Help
+            </Link>
+            {unread > 0 ? (
+              <Link href="/notifications" className="btn btn-soft btn-small">
+                {unread > 9 ? "9+" : unread} new
+              </Link>
+            ) : null}
+            <Link href="/profile" className="avatar" title={displayName}>
+              {avatar}
+            </Link>
+            <button
+              type="button"
+              className="btn btn-secondary btn-small"
               aria-label="Sign out"
               onClick={async () => {
                 await logout();
                 router.replace("/");
               }}
             >
-              <SignOut size={16} />
+              Sign out
             </button>
           </div>
         </header>
 
-        <div className="app-main">{children}</div>
+        <div className="layout">
+          <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
+            <div className="side-label">Workspace</div>
+            <nav className="nav" aria-label="Workspace">
+              {nav.map((item) => (
+                <Link
+                  key={`${item.label}-${item.href}`}
+                  href={item.href}
+                  className={isActive(pathname, item.href, search) ? "active" : undefined}
+                  aria-current={isActive(pathname, item.href, search) ? "page" : undefined}
+                >
+                  <span className="ico">{item.ico}</span>
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <div className="side-label">Account</div>
+            <nav className="nav">
+              <Link href="/profile">
+                <span className="ico">⚙</span>
+                Settings
+              </Link>
+              <Link href="/upcoming">
+                <span className="ico">ⓘ</span>
+                Help & support
+              </Link>
+            </nav>
+            <div className="side-bottom">
+              <strong>{preferAdmin ? "Keep the marketplace healthy." : "Make your next move."}</strong>
+              <p>
+                {preferAdmin
+                  ? "Review members, moderate briefs, and watch platform health from one desk."
+                  : "Build a stronger profile, find better opportunities and grow your creative business."}
+              </p>
+              <Link
+                href={preferAdmin ? "/admin?tab=users" : "/profile"}
+                className="btn btn-soft btn-small"
+              >
+                {preferAdmin ? "Review members ↗" : "Complete profile ↗"}
+              </Link>
+            </div>
+          </aside>
+          <main className="main">{children}</main>
+        </div>
       </div>
     </div>
   );
